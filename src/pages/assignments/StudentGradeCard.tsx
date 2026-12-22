@@ -55,8 +55,6 @@ export default function StudentGradeCard({
                 <StatusChip status="graded" />
               ) : submission?.status === "returned" ? (
                 <StatusChip status="returned" />
-              ) : submission?.status === "pending" ? (
-                <StatusChip status="pending" />
               ) : submission ? (
                 <StatusChip status="submitted" />
               ) : null}

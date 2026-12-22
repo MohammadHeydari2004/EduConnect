@@ -1,12 +1,12 @@
+import { CloseIcon, MenuIcon } from "#/components/common/icons";
 import Badge from "#/components/ui/Badge.tsx";
 import Button from "#/components/ui/Button.tsx";
 import ConfirmDialog from "#/components/ui/ConfirmDialog.tsx";
+import { DIALOG_STRINGS } from "#/configs/constants";
 import { useAuth } from "#/contexts/AuthContext.ts";
 import { getRoleLabel, getRoleVariant } from "#/utils";
-import { DIALOG_STRINGS } from "#/configs/constants";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CloseIcon, MenuIcon } from "#/components/common/icons";
 
 interface HeaderProps {
   isSidebarOpen: boolean;
@@ -61,14 +61,8 @@ function Header({ isSidebarOpen, onToggleSidebar }: HeaderProps) {
                 title={user.name}
                 className="flex min-w-0 items-center gap-1.5 rounded-lg px-1 py-1 transition hover:opacity-80 sm:gap-2"
               >
-                <span
-                  aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700"
-                >
-                  {user.name.trim() ? user.name.trim().charAt(0) : "?"}
-                </span>
                 <span className="hidden max-w-32 truncate text-sm text-gray-600 min-[360px]:inline">
-                  {user.name.split(" ")[0]}
+                  {user.name}
                 </span>
                 <Badge
                   variant={getRoleVariant(user.role)}

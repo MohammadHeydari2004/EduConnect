@@ -1,18 +1,18 @@
 import Card from "#/components/ui/Card.tsx";
-import ChartLegend from "#/components/ui/ChartLegend.tsx";
-import ChartTooltip from "#/components/ui/ChartTooltip.tsx";
+import { ChartLegend } from "#/components/ui/ChartLegend.tsx";
+import { ChartTooltip } from "#/components/ui/ChartTooltip.tsx";
 import StatCard from "#/components/ui/StatCard.tsx";
 import Table from "#/components/ui/Table.tsx";
-import {
-  GRADING_CHART_LABELS,
-  GradingTooltipContent,
-} from "#/pages/dashboard/GradingTooltipContent.tsx";
 import {
   useChartSummary,
   useGradingStats,
   useRecentSessions,
-} from "#/hooks/dashboardStats";
-import { useTeacherDashboardData } from "#/hooks/dashboardData";
+} from "#/hooks/useDashboardStats";
+import { useTeacherDashboardData } from "#/hooks/useDashboardData";
+import {
+  GRADING_CHART_LABELS,
+  GradingTooltipContent,
+} from "#/pages/dashboard/GradingTooltipContent.tsx";
 import type { DashboardData, ID } from "#/types";
 import { formatDate } from "#/utils";
 import { useMemo } from "react";
@@ -32,10 +32,7 @@ interface Props {
   currentUserId: ID;
 }
 
-export default function TeacherDashboard({
-  data,
-  currentUserId,
-}: Props) {
+export default function TeacherDashboard({ data, currentUserId }: Props) {
   const {
     myClasses,
     myClassIdSet,
@@ -49,8 +46,10 @@ export default function TeacherDashboard({
     () =>
       mySubmissions.filter(
         (s) =>
-          (s.content && s.content.trim().length > 0) &&
-          s.status !== "graded",
+          s.content &&
+          s.content.trim().length > 0 &&
+          s.status !== "graded" &&
+          s.status !== "returned",
       ).length,
     [mySubmissions],
   );
@@ -72,7 +71,7 @@ export default function TeacherDashboard({
     <div className="space-y-3" role="list" aria-label={chartSummary}>
       {chartData.map((row) => (
         <div
-          key={row.name}
+          key={row.id}
           className="rounded-lg border border-gray-200 bg-white p-4"
           role="listitem"
         >

@@ -1,6 +1,6 @@
 import Badge from "#/components/ui/Badge.tsx";
-import { getCapacityVariant } from "#/utils";
 import type { ClassItem } from "#/types";
+import { getCapacityVariant } from "#/utils";
 
 interface ClassCapacityBadgeProps {
   classItem: ClassItem;

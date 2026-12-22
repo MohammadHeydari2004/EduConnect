@@ -1,7 +1,7 @@
+import Button from "#/components/ui/Button.tsx";
 import Card from "#/components/ui/Card.tsx";
 import Input from "#/components/ui/Input.tsx";
 import Select from "#/components/ui/Select.tsx";
-import Button from "#/components/ui/Button.tsx";
 import type { AssignmentFilters, ClassItem } from "#/types";
 
 interface AssignmentFilterCardProps {
@@ -25,17 +25,13 @@ export default function AssignmentFilterCard({
         <Input
           label="جستجوی عنوان"
           value={filters.search}
-          onChange={(e) =>
-            onChange({ ...filters, search: e.target.value })
-          }
+          onChange={(e) => onChange({ ...filters, search: e.target.value })}
           placeholder="جستجو..."
         />
         <Select
           label="کلاس"
           value={filters.classId}
-          onChange={(e) =>
-            onChange({ ...filters, classId: e.target.value })
-          }
+          onChange={(e) => onChange({ ...filters, classId: e.target.value })}
           options={[
             { value: "", label: "همه کلاس‌ها" },
             ...classes.map((c) => ({
@@ -60,11 +56,7 @@ export default function AssignmentFilterCard({
           ]}
         />
         {hasActiveFilters && (
-          <Button
-            variant="secondary"
-            className="mt-2"
-            onClick={onReset}
-          >
+          <Button variant="secondary" className="mt-2" onClick={onReset}>
             پاک کردن فیلترها
           </Button>
         )}

@@ -6,6 +6,7 @@ import Textarea from "#/components/ui/Textarea.tsx";
 import {
   ALL_ROLES,
   DEFAULT_TARGET_AUDIENCE,
+  FORM_PLACEHOLDERS,
   GLOBAL_ANNOUNCEMENT_CLASS_ID,
 } from "#/configs/constants";
 import { useToast } from "#/hooks/useToast.ts";
@@ -18,8 +19,7 @@ import {
   GlobalAnnouncementRoles,
 } from "#/components/ui/AnnouncementFormParts";
 import type { Announcement, AnnouncementFormErrors, ClassItem, ID, TargetAudience, UserRole } from "#/types";
-import { FORM_PLACEHOLDERS } from "#/configs/constants";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 
 interface Props {
   isOpen: boolean;
@@ -67,12 +67,14 @@ export default function AnnouncementForm({
     [isAdminUser, classes],
   );
 
-  useEffect(() => {
-    const validValues = new Set(classOptions.map((o) => o.value));
-    if (!validValues.has(classId)) {
-      setClassId(classOptions[0]?.value ?? GLOBAL_ANNOUNCEMENT_CLASS_ID);
+  const effectiveClassOptions = useMemo(() => {
+    const initialId = initialData?.classId;
+    if (!initialId || classOptions.some((o) => o.value === initialId)) {
+      return classOptions;
     }
-  }, [classOptions, classId]);
+    const label = classes.find((c) => c.id === initialId)?.title ?? "کلاس قبلی";
+    return [...classOptions, { value: initialId, label }];
+  }, [classOptions, initialData, classes]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -85,11 +87,6 @@ export default function AnnouncementForm({
       (!isAdminUser && classId === GLOBAL_ANNOUNCEMENT_CLASS_ID)
     ) {
       setErrors((prev) => ({ ...prev, classId: "انتخاب کلاس الزامی است." }));
-      return;
-    }
-
-    if (isAdminUser && classId !== GLOBAL_ANNOUNCEMENT_CLASS_ID && !targetAudience) {
-      setErrors((prev) => ({ ...prev, audience: "انتخاب مخاطبان الزامی است." }));
       return;
     }
 
@@ -114,8 +111,10 @@ authorId,
       let result: Announcement;
 
       if (initialData) {
-        await announcementService.update(initialData.id, payload);
-        result = await announcementService.resetSeenBy(initialData.id);
+        result = await announcementService.update(initialData.id, {
+          ...payload,
+          seenBy: [],
+        });
       } else {
         result = await announcementService.create(payload);
       }
@@ -169,7 +168,7 @@ authorId,
             clearError("classId");
             clearError("roles");
           }}
-          options={classOptions}
+          options={effectiveClassOptions}
           required
           error={errors.classId}
         />

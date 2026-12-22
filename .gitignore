@@ -38,13 +38,13 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
-.vscode
 
 # Environment variables
 .env
 .env.local
 .env.development.local
 .env.test.local
+.env.production
 .env.production.local
 .env.*.local
 
@@ -76,7 +76,7 @@ repomix.config.json
 EduConnect.md
 .kilo
 generate-db.cjs
-.husky\pre-commit
 scripts
 free-port.mjs
 reports
+.vscode

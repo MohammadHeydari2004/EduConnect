@@ -1,6 +1,6 @@
+import { SearchIcon } from "#/components/common/icons";
 import Input from "#/components/ui/Input.tsx";
 import { forwardRef, type InputHTMLAttributes } from "react";
-import { SearchIcon } from "#/components/common/icons";
 
 interface SearchInputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string | undefined;

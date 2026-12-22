@@ -21,6 +21,10 @@ interface UserTableProps {
   onToggleStatus: (user: User) => void;
 }
 
+function getStatusToggleLabel(user: User) {
+  return user.status === "active" ? "غیرفعال‌سازی" : "فعال‌سازی";
+}
+
 function UserTable({
   users,
   currentUserId,
@@ -29,9 +33,6 @@ function UserTable({
   onDelete,
   onToggleStatus,
 }: UserTableProps) {
-  const getStatusToggleLabel = (user: User) =>
-    user.status === "active" ? "غیرفعال‌سازی" : "فعال‌سازی";
-
   const youIndicator = (user: User) =>
     user.id === currentUserId ? (
       <span className="ms-1 text-xs text-blue-600">(شما)</span>

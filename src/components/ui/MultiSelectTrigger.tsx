@@ -1,6 +1,6 @@
 import { ChevronDownIcon, CloseIcon } from "#/components/common/icons";
-import { forwardRef, type KeyboardEvent } from "react";
 import type { ID } from "#/types";
+import { forwardRef, type KeyboardEvent } from "react";
 
 const MAX_VISIBLE_CHIPS = 5;
 
@@ -22,7 +22,10 @@ interface MultiSelectTriggerProps {
   disabled?: boolean;
 }
 
-export const MultiSelectTrigger = forwardRef<HTMLButtonElement, MultiSelectTriggerProps>(
+export const MultiSelectTrigger = forwardRef<
+  HTMLButtonElement,
+  MultiSelectTriggerProps
+>(
   (
     {
       selectedOptions,

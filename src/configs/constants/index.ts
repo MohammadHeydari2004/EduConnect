@@ -1,12 +1,12 @@
+export { DEFAULT_TARGET_AUDIENCE } from "./announcementConstants.ts";
 export {
   API_ENDPOINTS,
   API_REQUEST_TIMEOUT_MS,
   HTTP_STATUS_MESSAGES,
   MAX_ASSIGNMENT_GRADE,
 } from "./apiConstants.ts";
-export { EMAIL_ALREADY_REGISTERED } from "./backendMessages.ts";
 export { ATTENDANCE_LABELS } from "./attendanceConstants.ts";
-export { DEFAULT_TARGET_AUDIENCE } from "./announcementConstants.ts";
+export { EMAIL_ALREADY_REGISTERED } from "./backendMessages.ts";
 export {
   DEFAULT_CLASS_CAPACITY,
   GLOBAL_ANNOUNCEMENT_CLASS_ID,

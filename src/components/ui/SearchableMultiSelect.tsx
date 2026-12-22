@@ -1,8 +1,8 @@
-import { useClickOutside } from "#/hooks/useClickOutside.ts";
-import { useId, useMemo, useRef, useState } from "react";
-import type { ID, MultiSelectOption } from "#/types";
-import { MultiSelectTrigger } from "#/components/ui/MultiSelectTrigger.tsx";
 import { MultiSelectDropdown } from "#/components/ui/MultiSelectDropdown.tsx";
+import { MultiSelectTrigger } from "#/components/ui/MultiSelectTrigger.tsx";
+import { useClickOutside } from "#/hooks/useClickOutside.ts";
+import type { ID, MultiSelectOption } from "#/types";
+import { useId, useMemo, useRef, useState } from "react";
 
 interface SearchableMultiSelectProps {
   options: MultiSelectOption[];
@@ -97,15 +97,23 @@ export default function SearchableMultiSelect({
     if (isOpen) setSearchTerm("");
   };
 
-  const handleTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+  const handleTriggerKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+  ) => {
+    if (
+      event.key === "ArrowDown" ||
+      event.key === "Enter" ||
+      event.key === " "
+    ) {
       if (!isOpen) {
         event.preventDefault();
         setIsOpen(true);
       }
     }
     if (event.key === "Escape") {
+      event.preventDefault();
       setIsOpen(false);
+      setSearchTerm("");
     }
   };
 
@@ -151,6 +159,7 @@ export default function SearchableMultiSelect({
         break;
       }
       case "Escape":
+        event.preventDefault();
         setIsOpen(false);
         setSearchTerm("");
         break;
@@ -218,10 +227,7 @@ export default function SearchableMultiSelect({
       />
 
       {error && (
-        <span
-          id={errorId}
-          className="mt-1 block text-xs text-red-600"
-        >
+        <span id={errorId} className="mt-1 block text-xs text-red-600">
           {error}
         </span>
       )}

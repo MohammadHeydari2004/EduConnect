@@ -1,13 +1,15 @@
 import type { ClassItem, ID, User } from "#/types";
 
+const PLACEHOLDER = "\u2014"; // Character: —
+
 function getLabelFromMap<T extends { id: ID }>(
   map: Map<ID, T>,
   id: ID | null | undefined,
   getLabel: (item: T) => string,
 ): string {
-  if (id === null || id === undefined) return "\u2014";
+  if (id === null || id === undefined) return PLACEHOLDER;
   const item = map.get(id);
-  return item ? getLabel(item) : "\u2014";
+  return item ? getLabel(item) : PLACEHOLDER;
 }
 
 export function getUserNameFromMap(

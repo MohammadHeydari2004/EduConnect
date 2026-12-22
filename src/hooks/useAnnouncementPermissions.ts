@@ -1,5 +1,5 @@
-import { isAdmin, isTeacher, isUserInTargetAudience } from "#/utils";
 import type { Announcement, ClassItem, ID, User } from "#/types";
+import { isAdmin, isAnnouncementVisibleTo, isTeacher } from "#/utils";
 import { useCallback } from "react";
 
 export function useAnnouncementPermissions(
@@ -10,8 +10,7 @@ export function useAnnouncementPermissions(
     (item: Announcement) => {
       if (!currentUser) return false;
       if (isAdmin(currentUser)) return true;
-      if (isTeacher(currentUser))
-        return item.authorId === currentUser.id;
+      if (isTeacher(currentUser)) return item.authorId === currentUser.id;
       return false;
     },
     [currentUser],
@@ -20,7 +19,7 @@ export function useAnnouncementPermissions(
   const canViewItem = useCallback(
     (item: Announcement) => {
       if (!currentUser) return false;
-      return isUserInTargetAudience(currentUser, item, classMap);
+      return isAnnouncementVisibleTo(currentUser, item, classMap);
     },
     [currentUser, classMap],
   );

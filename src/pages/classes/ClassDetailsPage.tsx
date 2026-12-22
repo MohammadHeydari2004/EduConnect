@@ -7,14 +7,18 @@ import ErrorAlert from "#/components/ui/ErrorAlert.tsx";
 import StatusChip from "#/components/ui/StatusChip.tsx";
 import { useAuth } from "#/contexts/AuthContext.ts";
 import { useToast } from "#/hooks/useToast.ts";
-import { showErrorToast } from "#/hooks/useToastHelpers.ts";
 import ClassSessionsPanel from "#/pages/classes/ClassSessionsPanel.tsx";
 import ClassStudentsPanel from "#/pages/classes/ClassStudentsPanel.tsx";
 import { classService } from "#/services/class.ts";
 import { sessionService } from "#/services/session.ts";
 import { userService } from "#/services/user.ts";
 import type { ClassItem, Session, User } from "#/types";
-import { getEffectiveStatus, getStatusLabel, isAdmin } from "#/utils";
+import {
+  getEffectiveStatus,
+  getStatusLabel,
+  isAdmin,
+  showErrorToast,
+} from "#/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -195,10 +199,10 @@ export default function ClassDetailsPage() {
         {isTeacherOfThisClass && (
           <Button
             variant="secondary"
-            onClick={() => navigate(`/assignments/${classId}`)}
+            onClick={() => navigate("/assignments")}
             className="w-full sm:w-auto"
           >
-            مشاهده تکالیف کلاس
+            مشاهده تکالیف
           </Button>
         )}
         {isStudentInThisClass && (
@@ -213,74 +217,70 @@ export default function ClassDetailsPage() {
       </div>
 
       {isTeacherOfThisClass ? (
-        <>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card title="اطلاعات کلاس">
-              <div className="space-y-3 text-sm text-gray-700">
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card title="اطلاعات کلاس">
+            <div className="space-y-3 text-sm text-gray-700">
+              <p>
+                <span className="font-semibold">عنوان:</span>{" "}
+                {classItem.title || "—"}
+              </p>
+              {classItem.description && (
                 <p>
-                  <span className="font-semibold">عنوان:</span>{" "}
-                  {classItem.title || "—"}
+                  <span className="font-semibold">توضیحات:</span>{" "}
+                  {classItem.description}
                 </p>
-                {classItem.description && (
-                  <p>
-                    <span className="font-semibold">توضیحات:</span>{" "}
-                    {classItem.description}
-                  </p>
-                )}
-                <p>
-                  <span className="font-semibold">استاد:</span>{" "}
-                  {teacher?.name ?? "—"}
-                </p>
-                <p>
-                  <span className="font-semibold">ظرفیت:</span>{" "}
-                  <ClassCapacityBadge classItem={classItem} />
-                </p>
-                <p className="flex items-center gap-2">
-                  <span className="font-semibold">وضعیت:</span>
-                  <StatusChip status={classStatus} />
-                  <span className="text-gray-600">
-                    ({getStatusLabel(classStatus)})
-                  </span>
-                </p>
-              </div>
-            </Card>
-            <ClassStudentsPanel students={students} />
-          </div>
-        </>
+              )}
+              <p>
+                <span className="font-semibold">استاد:</span>{" "}
+                {teacher?.name ?? "—"}
+              </p>
+              <p>
+                <span className="font-semibold">ظرفیت:</span>{" "}
+                <ClassCapacityBadge classItem={classItem} />
+              </p>
+              <p className="flex items-center gap-2">
+                <span className="font-semibold">وضعیت:</span>
+                <StatusChip status={classStatus} />
+                <span className="text-gray-600">
+                  ({getStatusLabel(classStatus)})
+                </span>
+              </p>
+            </div>
+          </Card>
+          <ClassStudentsPanel students={students} />
+        </div>
       ) : (
-        <>
-          <div className="">
-            <Card title="اطلاعات کلاس">
-              <div className="space-y-3 text-sm text-gray-700">
+        <div className="">
+          <Card title="اطلاعات کلاس">
+            <div className="space-y-3 text-sm text-gray-700">
+              <p>
+                <span className="font-semibold">عنوان:</span>{" "}
+                {classItem.title || "—"}
+              </p>
+              {classItem.description && (
                 <p>
-                  <span className="font-semibold">عنوان:</span>{" "}
-                  {classItem.title || "—"}
+                  <span className="font-semibold">توضیحات:</span>{" "}
+                  {classItem.description}
                 </p>
-                {classItem.description && (
-                  <p>
-                    <span className="font-semibold">توضیحات:</span>{" "}
-                    {classItem.description}
-                  </p>
-                )}
-                <p>
-                  <span className="font-semibold">استاد:</span>{" "}
-                  {teacher?.name ?? "—"}
-                </p>
-                <p>
-                  <span className="font-semibold">ظرفیت:</span>{" "}
-                  <ClassCapacityBadge classItem={classItem} />
-                </p>
-                <p className="flex items-center gap-2">
-                  <span className="font-semibold">وضعیت:</span>
-                  <StatusChip status={classStatus} />
-                  <span className="text-gray-600">
-                    ({getStatusLabel(classStatus)})
-                  </span>
-                </p>
-              </div>
-            </Card>
-          </div>
-        </>
+              )}
+              <p>
+                <span className="font-semibold">استاد:</span>{" "}
+                {teacher?.name ?? "—"}
+              </p>
+              <p>
+                <span className="font-semibold">ظرفیت:</span>{" "}
+                <ClassCapacityBadge classItem={classItem} />
+              </p>
+              <p className="flex items-center gap-2">
+                <span className="font-semibold">وضعیت:</span>
+                <StatusChip status={classStatus} />
+                <span className="text-gray-600">
+                  ({getStatusLabel(classStatus)})
+                </span>
+              </p>
+            </div>
+          </Card>
+        </div>
       )}
 
       <ClassSessionsPanel

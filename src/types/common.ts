@@ -2,8 +2,7 @@ export type ID = string;
 export type UserRole = "admin" | "teacher" | "student";
 export type RecordStatus = "active" | "inactive";
 export type AttendanceStatus = "present" | "absent" | "late";
-export type SubmissionStatus =
-  "submitted" | "graded" | "pending" | "late" | "returned";
+export type SubmissionStatus = "submitted" | "graded" | "returned";
 
 export type Maybe<T> = T | null | undefined;
 
@@ -12,7 +11,7 @@ export type DeepPartial<T> = {
     ? Array<DeepPartial<U>>
     : T[P] extends object
       ? DeepPartial<T[P]>
-      : T[P] | null;
+      : T[P];
 };
 
 export interface TitleRule {

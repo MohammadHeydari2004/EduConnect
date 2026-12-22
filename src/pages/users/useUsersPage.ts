@@ -1,10 +1,11 @@
-﻿import { useAuth } from "#/contexts/AuthContext.ts";
-import { useToast } from "#/hooks/useToast.ts";
+﻿import { TOAST_MESSAGES } from "#/configs/constants";
+import { useAuth } from "#/contexts/AuthContext.ts";
 import { useCrudPage } from "#/hooks/useCrudPage.ts";
 import {
   createExactMatchFilter,
   createStringContainsFilter,
 } from "#/hooks/useFilter.ts";
+import { useToast } from "#/hooks/useToast.ts";
 import { userService } from "#/services/user.ts";
 import type {
   CreateUserPayload,
@@ -14,8 +15,7 @@ import type {
   User,
   UserFilters as UserFiltersType,
 } from "#/types";
-import { TOAST_MESSAGES } from "#/configs/constants";
-import { showErrorToast } from "#/hooks/useToastHelpers.ts";
+import { showErrorToast } from "#/utils";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 const initialFilters: UserFiltersType = {
@@ -86,7 +86,14 @@ export function useUsersPage() {
 
   const handleOpenEdit = useCallback(
     (user: User) => {
-      if (preventSelfAction(currentUser?.id, user.id, TOAST_MESSAGES.PREVENT_SELF_EDIT, addToast)) {
+      if (
+        preventSelfAction(
+          currentUser?.id,
+          user.id,
+          TOAST_MESSAGES.PREVENT_SELF_EDIT,
+          addToast,
+        )
+      ) {
         return;
       }
       crud.actions.handleOpenEdit(user);
@@ -96,7 +103,14 @@ export function useUsersPage() {
 
   const handleOpenDelete = useCallback(
     (user: User) => {
-      if (preventSelfAction(currentUser?.id, user.id, TOAST_MESSAGES.PREVENT_SELF_DELETE, addToast)) {
+      if (
+        preventSelfAction(
+          currentUser?.id,
+          user.id,
+          TOAST_MESSAGES.PREVENT_SELF_DELETE,
+          addToast,
+        )
+      ) {
         return;
       }
       crud.actions.handleOpenDelete(user);
@@ -107,7 +121,14 @@ export function useUsersPage() {
   const handleOpenStatus = useCallback(
     (user: User) => {
       if (!currentUser) return;
-      if (preventSelfAction(currentUser.id, user.id, TOAST_MESSAGES.PREVENT_SELF_STATUS, addToast)) {
+      if (
+        preventSelfAction(
+          currentUser.id,
+          user.id,
+          TOAST_MESSAGES.PREVENT_SELF_STATUS,
+          addToast,
+        )
+      ) {
         return;
       }
       setStatusModal({ target: user });
@@ -140,7 +161,7 @@ export function useUsersPage() {
         setIsStatusChanging(false);
       }
     },
-    [addToast, crud.state.refresh],
+    [addToast, crud.state],
   );
 
   const handleView = useCallback(
@@ -171,5 +192,6 @@ export function useUsersPage() {
     handleCloseStatus,
     handleToggleStatus,
     handleView,
+    refresh: crud.state.refresh,
   };
 }

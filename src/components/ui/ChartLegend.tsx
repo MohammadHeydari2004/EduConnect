@@ -8,10 +8,7 @@ import {
 
 interface ChartLegendProps {
   payload?: ChartPayloadEntry[];
-  resolveLabel?: (
-    entry: ChartPayloadEntry,
-    index: number,
-  ) => string;
+  resolveLabel?: (entry: ChartPayloadEntry, index: number) => string;
 }
 
 export function ChartLegend({ payload, resolveLabel }: ChartLegendProps) {
@@ -23,7 +20,10 @@ export function ChartLegend({ payload, resolveLabel }: ChartLegendProps) {
         const label = resolveLabel
           ? resolveLabel(entry, index)
           : defaultChartLabel(entry);
-        const fallback = CHART_COLORS[index % CHART_COLORS.length] ?? CHART_COLORS[0] ?? "#3b82f6";
+        const fallback =
+          CHART_COLORS[index % CHART_COLORS.length] ??
+          CHART_COLORS[0] ??
+          "#3b82f6";
         const color = getChartEntryColor(entry, fallback);
         const key = getChartEntryKey(entry, index);
         return (

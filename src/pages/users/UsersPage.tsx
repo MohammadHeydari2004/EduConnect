@@ -33,6 +33,7 @@ export default function UsersPage() {
     handleCloseStatus,
     handleToggleStatus,
     handleView,
+    refresh,
   } = useUsersPage();
   const hasActive = hasActiveFilters(filters);
 
@@ -60,7 +61,7 @@ export default function UsersPage() {
         {loading ? (
           <Loading />
         ) : error ? (
-          <ErrorAlert message={error} />
+          <ErrorAlert message={error} onRetry={refresh} />
         ) : (
           <>
             <EmptyListState
@@ -127,7 +128,7 @@ export default function UsersPage() {
           }
           onClose={handleCloseStatus}
           onConfirm={() => {
-            if (statusModal.target) void handleToggleStatus(statusModal.target);
+            if (statusModal.target) handleToggleStatus(statusModal.target);
           }}
           isLoading={isStatusChanging}
         />

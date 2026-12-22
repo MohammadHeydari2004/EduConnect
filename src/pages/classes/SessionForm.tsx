@@ -1,4 +1,5 @@
 import Button from "#/components/ui/Button.tsx";
+import ErrorAlert from "#/components/ui/ErrorAlert.tsx";
 import Input from "#/components/ui/Input.tsx";
 import Modal from "#/components/ui/Modal.tsx";
 import Textarea from "#/components/ui/Textarea.tsx";
@@ -34,6 +35,7 @@ export default function SessionForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async () => {
+    if (isSubmitting) return;
     const validationErrors = validateSessionForm({ ...form, classId });
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -61,10 +63,11 @@ export default function SessionForm({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void handleSubmit();
+          handleSubmit();
         }}
         className="space-y-4"
       >
+        {errors.form && <ErrorAlert message={errors.form} />}
         <Input
           label="عنوان جلسه"
           value={form.title}
@@ -102,7 +105,7 @@ export default function SessionForm({
           <Button type="button" variant="secondary" onClick={onClose}>
             انصراف
           </Button>
-          <Button type="submit">
+          <Button type="submit" isLoading={isSubmitting}>
             {isSubmitting ? "در حال ذخیره..." : "ذخیره"}
           </Button>
         </div>

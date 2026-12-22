@@ -1,5 +1,10 @@
 import Badge from "#/components/ui/Badge.tsx";
-import { formatDate, getDeadlineBadgeLabel, getDeadlineColor, getDeadlineColorClass } from "#/utils";
+import {
+  formatDate,
+  getDeadlineBadgeLabel,
+  getDeadlineColor,
+  getDeadlineColorClass,
+} from "#/utils";
 
 interface DeadlineBadgeProps {
   deadline: string;

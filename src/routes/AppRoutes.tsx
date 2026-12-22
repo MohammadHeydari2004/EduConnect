@@ -1,30 +1,48 @@
 import Loader from "#/components/common/Loading.tsx";
-import MainLayout from "#/layouts/MainLayout.tsx";
-import ProtectedRoute from "#/routes/ProtectedRoute.tsx";
-import RoleGuard from "#/routes/RoleGuard.tsx";
-import { lazy, Suspense } from "react";
-import { Outlet, Route, Routes } from "react-router-dom";
 import {
   ADMIN_ROLES,
   ALL_ROLES,
   STUDENT_ROLES,
   TEACHER_AND_ABOVE_ROLES,
 } from "#/configs/constants";
+import MainLayout from "#/layouts/MainLayout.tsx";
+import ProtectedRoute from "#/routes/ProtectedRoute.tsx";
+import RoleGuard from "#/routes/RoleGuard.tsx";
+import { lazy, Suspense } from "react";
+import { Outlet, Route, Routes } from "react-router-dom";
 
-const DashboardPage = lazy(() => import("#/pages/dashboard/DashboardContainer.tsx"));
+const DashboardPage = lazy(
+  () => import("#/pages/dashboard/DashboardContainer.tsx"),
+);
 const LoginPage = lazy(() => import("#/pages/auth/LoginPage.tsx"));
 const ProfilePage = lazy(() => import("#/pages/profile/ProfilePage.tsx"));
 const UsersPage = lazy(() => import("#/pages/users/UsersPage.tsx"));
 const ClassesPage = lazy(() => import("#/pages/classes/ClassesPage.tsx"));
-const StudentClassesPage = lazy(() => import("#/pages/classes/StudentClassesPage.tsx"));
-const ClassDetailsPage = lazy(() => import("#/pages/classes/ClassDetailsPage.tsx"));
-const AttendancePage = lazy(() => import("#/pages/attendance/AttendancePage.tsx"));
-const AnnouncementsPage = lazy(() => import("#/pages/announcements/AnnouncementsPage.tsx"));
-const TeacherAssignmentsPage = lazy(() => import("#/pages/assignments/TeacherAssignmentsPage.tsx"));
-const StudentAssignmentsPage = lazy(() => import("#/pages/assignments/StudentAssignmentsPage.tsx"));
-const SubmissionsPage = lazy(() => import("#/pages/assignments/SubmissionsPage.tsx"));
+const StudentClassesPage = lazy(
+  () => import("#/pages/classes/StudentClassesPage.tsx"),
+);
+const ClassDetailsPage = lazy(
+  () => import("#/pages/classes/ClassDetailsPage.tsx"),
+);
+const AttendancePage = lazy(
+  () => import("#/pages/attendance/AttendancePage.tsx"),
+);
+const AnnouncementsPage = lazy(
+  () => import("#/pages/announcements/AnnouncementsPage.tsx"),
+);
+const TeacherAssignmentsPage = lazy(
+  () => import("#/pages/assignments/TeacherAssignmentsPage.tsx"),
+);
+const StudentAssignmentsPage = lazy(
+  () => import("#/pages/assignments/StudentAssignmentsPage.tsx"),
+);
+const SubmissionsPage = lazy(
+  () => import("#/pages/assignments/SubmissionsPage.tsx"),
+);
 const NotFoundPage = lazy(() => import("#/pages/errors/NotFoundPage.tsx"));
-const UnauthorizedPage = lazy(() => import("#/pages/errors/UnauthorizedPage.tsx"));
+const UnauthorizedPage = lazy(
+  () => import("#/pages/errors/UnauthorizedPage.tsx"),
+);
 
 function AppRoutes() {
   return (
@@ -84,7 +102,7 @@ function AppRoutes() {
           <Route path="announcements" element={<AnnouncementsPage />} />
 
           <Route
-            path="assignments/:classId?"
+            path="assignments"
             element={
               <RoleGuard allowedRoles={TEACHER_AND_ABOVE_ROLES}>
                 <TeacherAssignmentsPage />

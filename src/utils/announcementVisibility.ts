@@ -1,12 +1,12 @@
-import { ALL_ROLES } from "#/configs/constants/roles.ts";
-import { GLOBAL_ANNOUNCEMENT_CLASS_ID } from "#/configs/constants/classConstants.ts";
 import { DEFAULT_TARGET_AUDIENCE } from "#/configs/constants/announcementConstants.ts";
+import { GLOBAL_ANNOUNCEMENT_CLASS_ID } from "#/configs/constants/classConstants.ts";
+import { ALL_ROLES } from "#/configs/constants/roles.ts";
 import { getRoleLabel } from "#/configs/constants/userLabels.ts";
 import type { Announcement, ClassItem, User } from "#/types";
 
 export function getTargetDescription(item: Announcement): string {
   if (item.classId === GLOBAL_ANNOUNCEMENT_CLASS_ID) {
-    const roles = item.targetRoles ?? ALL_ROLES;
+    const roles = item.targetRoles?.length ? item.targetRoles : ALL_ROLES;
     return roles.map((r) => getRoleLabel(r)).join("، ");
   }
   const audience = item.targetAudience ?? DEFAULT_TARGET_AUDIENCE;
@@ -43,7 +43,7 @@ export function isUserInTargetAudience(
 
   const audience = announcement.targetAudience ?? DEFAULT_TARGET_AUDIENCE;
   const isTeacherOfThisClass = targetClass.teacherId === user.id;
-  const isStudentInThisClass = (targetClass.studentIds || []).includes(user.id);
+  const isStudentInThisClass = (targetClass.studentIds).includes(user.id);
 
   const audienceCheck: Record<string, boolean> = {
     teacher: isTeacherOfThisClass,

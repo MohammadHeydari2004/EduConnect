@@ -1,5 +1,5 @@
-import { getStatusLabel } from "./userLabels.ts";
 import type { RecordStatus } from "#/types";
+import { getStatusLabel } from "./userLabels.ts";
 
 export const TOAST_MESSAGES: {
   readonly CREATE_SUCCESS: string;

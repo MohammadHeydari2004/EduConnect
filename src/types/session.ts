@@ -10,10 +10,7 @@ export interface Session {
   readonly updatedAt?: string;
 }
 
-export type SessionFormValues = Omit<
-  Session,
-  "id" | "createdAt" | "updatedAt"
->;
+export type SessionFormValues = Omit<Session, "id" | "createdAt" | "updatedAt">;
 
 export interface SessionFormErrors extends BaseFormErrors {
   date?: string | undefined;

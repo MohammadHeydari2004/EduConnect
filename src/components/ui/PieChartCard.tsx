@@ -1,6 +1,6 @@
 import Card from "#/components/ui/Card.tsx";
-import ChartLegend from "#/components/ui/ChartLegend.tsx";
-import ChartTooltip from "#/components/ui/ChartTooltip.tsx";
+import { ChartLegend } from "#/components/ui/ChartLegend.tsx";
+import { ChartTooltip } from "#/components/ui/ChartTooltip.tsx";
 import { defaultChartLabel, type ChartPayloadEntry } from "#/utils";
 import type { ReactNode } from "react";
 import {
@@ -25,10 +25,7 @@ interface PieChartCardProps {
   chartSummary: string;
   unit: string;
   getColor: (entry: PieChartItem, index: number) => string;
-  tooltip: (
-    first: ChartPayloadEntry,
-    all: ChartPayloadEntry[],
-  ) => ReactNode;
+  tooltip: (first: ChartPayloadEntry, all: ChartPayloadEntry[]) => ReactNode;
   heightClass?: "h-64" | "h-72";
 }
 

@@ -1,7 +1,7 @@
+import { CloseIcon } from "#/components/common/icons";
 import { useLockBodyScroll } from "#/hooks/useLockBodyScroll.ts";
 import { useCallback, useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { CloseIcon } from "#/components/common/icons";
 
 interface ModalProps {
   isOpen?: boolean;
@@ -23,6 +23,7 @@ function Modal({
   const modalRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
+  const mouseDownOnOverlayRef = useRef(false);
   const titleId = useId();
   const descId = useId();
 
@@ -51,7 +52,8 @@ function Modal({
       const rects = el.getClientRects();
       if (rects.length === 0) return false;
       const style = window.getComputedStyle(el);
-      if (style.visibility === "hidden" || style.display === "none") return false;
+      if (style.visibility === "hidden" || style.display === "none")
+        return false;
       const rect = rects[0];
       if (!rect) return false;
       return rect.width > 0 && rect.height > 0;
@@ -68,6 +70,8 @@ function Modal({
     });
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+
       if (e.key === "Escape") {
         onCloseRef.current();
         return;
@@ -127,10 +131,20 @@ function Modal({
       aria-label={!title ? (ariaLabel ?? "پنجره گفتگو") : undefined}
       aria-describedby={description ? descId : undefined}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 outline-none sm:p-4"
-      onClick={onClose}
+      className="fixed inset-0 z-70 flex items-center justify-center bg-black/40 p-3 outline-none sm:p-4"
+      onMouseDown={(e) => {
+        mouseDownOnOverlayRef.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && mouseDownOnOverlayRef.current) {
+          onClose();
+        }
+      }}
     >
-      <div className="w-full max-w-lg rounded-xl bg-white p-4 shadow-lg sm:p-6" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="w-full max-w-lg rounded-xl bg-white p-4 shadow-lg sm:p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="mb-4 flex items-center justify-between">
           {title && (
             <h2

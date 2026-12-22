@@ -1,19 +1,19 @@
 import Loading from "#/components/common/Loading.tsx";
 import ErrorAlert from "#/components/ui/ErrorAlert.tsx";
 import { useAuth } from "#/contexts/AuthContext.ts";
+import { useDashboardData } from "#/hooks/useDashboardData";
 import AdminDashboard from "#/pages/dashboard/AdminDashboard.tsx";
 import StudentDashboard from "#/pages/dashboard/StudentDashboard.tsx";
 import TeacherDashboard from "#/pages/dashboard/TeacherDashboard.tsx";
-import { useDashboardData } from "#/hooks/dashboardData.ts";
 
 export default function DashboardContainer() {
   const { user } = useAuth();
 
-  const { data, loading, error } = useDashboardData(user);
+  const { data, loading, error, refresh } = useDashboardData(user);
 
   if (!user) return <Loading />;
   if (loading) return <Loading />;
-  if (error) return <ErrorAlert message={error} />;
+  if (error) return <ErrorAlert message={error} onRetry={refresh} />;
 
   return (
     <div className="space-y-6">

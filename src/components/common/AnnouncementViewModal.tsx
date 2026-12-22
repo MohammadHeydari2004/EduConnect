@@ -1,7 +1,7 @@
 import Button from "#/components/ui/Button.tsx";
 import Modal from "#/components/ui/Modal.tsx";
-import { formatDateTime, getTargetDescription } from "#/utils";
 import type { Announcement } from "#/types";
+import { formatDateTime, getTargetDescription } from "#/utils";
 
 interface AnnouncementViewModalProps {
   announcement: Announcement | null;
@@ -49,7 +49,11 @@ export default function AnnouncementViewModal({
         </p>
 
         <div className="flex items-center justify-end gap-2 border-t border-gray-100 pt-4">
-          <Button variant="secondary" onClick={onClose} disabled={isMarkingSeen}>
+          <Button
+            variant="secondary"
+            onClick={onClose}
+            disabled={isMarkingSeen}
+          >
             بستن
           </Button>
           {canMarkAsSeen && (

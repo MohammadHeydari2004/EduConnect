@@ -35,7 +35,9 @@ function DefaultMobileCard<T>({
       {columns.map((column) => (
         <div key={String(column.key)} className="text-sm">
           <div className="text-xs text-gray-500">{column.title}</div>
-          <div className="text-gray-800 break-words">{cellValue(column, item)}</div>
+          <div className="text-gray-800 break-words">
+            {cellValue(column, item)}
+          </div>
         </div>
       ))}
     </div>
@@ -125,13 +127,19 @@ function Table<T>({
 
       <div className="space-y-3 md:hidden">
         {data.map((item, index) => {
-          const actions = renderMobileActions ? renderMobileActions(item) : null;
+          const actions = renderMobileActions
+            ? renderMobileActions(item)
+            : null;
           return (
             <div
               key={getRowKey(item, index)}
               className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
             >
-              {renderMobileCard ? renderMobileCard(item) : <DefaultMobileCard columns={columns} item={item} />}
+              {renderMobileCard ? (
+                renderMobileCard(item)
+              ) : (
+                <DefaultMobileCard columns={columns} item={item} />
+              )}
               {actions && (
                 <div className="mt-3 flex justify-end border-t border-gray-100 pt-3">
                   <ActionsMenu

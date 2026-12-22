@@ -1,7 +1,5 @@
-import { baseApi } from "#/services/api/baseApi.ts";
-import { isApiError } from "#/services/api/axiosInstance.ts";
-import { cascadeDeleteUserData } from "#/services/cascadeDelete.ts";
 import { API_ENDPOINTS, EMAIL_ALREADY_REGISTERED } from "#/configs/constants";
+import { baseApi } from "#/services/api/baseApi.ts";
 import type {
   CreateUserPayload,
   DeepPartial,
@@ -19,17 +17,18 @@ async function ensureEmailIsUnique(
   email: string,
   excludeUserId?: ID,
 ): Promise<void> {
-  const duplicates = await baseApi.getAll<User>(endpoint, {
-    email: normalizeEmail(email),
-  });
-
-  const duplicate = duplicates.find((user) => user.id !== excludeUserId);
+  const users = await baseApi.getAll<User>(endpoint);
+  const normalized = normalizeEmail(email);
+  const duplicate = users.find(
+    (user) =>
+      user.id !== excludeUserId && normalizeEmail(user.email) === normalized,
+  );
   if (duplicate) {
     throw new Error(`این ایمیل ${EMAIL_ALREADY_REGISTERED} است.`);
   }
 }
 
-async function getAdminUsers(signal?: AbortSignal): Promise<User[]> {
+function getAdminUsers(signal?: AbortSignal): Promise<User[]> {
   return baseApi.getAll<User>(endpoint, { role: "admin" }, signal);
 }
 
@@ -38,7 +37,6 @@ async function ensureNotLastAdmin(
   onlyActive = false,
 ): Promise<void> {
   const targetUser = await baseApi.getById<User>(endpoint, userId);
-  if (!targetUser) throw new Error("کاربر موردنظر پیدا نشد.");
   if (targetUser.role !== "admin") return;
   if (onlyActive && targetUser.status === "inactive") return;
 
@@ -60,16 +58,20 @@ export const userService = {
     params?: Record<string, string | number | boolean>,
     signal?: AbortSignal,
   ) => baseApi.getAll<User>(endpoint, params, signal),
+
   getById: (id: ID) => baseApi.getById<User>(endpoint, id),
 
   async create(data: CreateUserPayload): Promise<User> {
     await ensureEmailIsUnique(data.email);
+    const now = new Date().toISOString();
     const payload: Omit<UserWithPassword, "id"> = {
       name: data.name.trim(),
       email: normalizeEmail(data.email),
       password: data.password,
       role: data.role,
       status: data.status,
+      createdAt: now,
+      updatedAt: now,
     };
     return baseApi.create<User>(endpoint, payload);
   },
@@ -104,22 +106,9 @@ export const userService = {
     return baseApi.update<User>(endpoint, id, updateData);
   },
 
-  async delete(id: ID): Promise<void> {
+  delete: async (id: ID): Promise<void> => {
     await ensureNotLastAdmin(id);
-
-    try {
-      const report = await cascadeDeleteUserData(id);
-      if (!report.overallSuccess) {
-        throw new Error(report.results.flatMap((r) => r.errors).join("; "));
-      }
-
-      await baseApi.delete(endpoint, id);
-    } catch (err) {
-      if (isApiError(err)) throw err;
-      throw new Error(
-        `حذف کاربر با خطا مواجه شد: ${err instanceof Error ? err.message : "خطای نامشخص"}`,
-      );
-    }
+    await baseApi.delete(endpoint, id);
   },
 
   async toggleStatus(id: ID): Promise<User> {

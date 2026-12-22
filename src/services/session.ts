@@ -1,9 +1,8 @@
-﻿import { baseApi } from "#/services/api/baseApi.ts";
-import { API_ENDPOINTS } from "#/configs/constants";
+﻿import { API_ENDPOINTS } from "#/configs/constants";
+import { baseApi } from "#/services/api/baseApi.ts";
 import type { Attendance, ID, Session, SessionFormValues } from "#/types";
 
 const endpoint = API_ENDPOINTS.SESSIONS;
-const attendanceEndpoint = API_ENDPOINTS.ATTENDANCE;
 
 export const sessionService = {
   getAll: (
@@ -26,11 +25,13 @@ export const sessionService = {
     }),
 
   delete: async (id: ID) => {
-    await baseApi.deleteDependents<Attendance>(
-      attendanceEndpoint,
+    const attendances = await baseApi.getAll<Attendance>(
+      API_ENDPOINTS.ATTENDANCE,
       { sessionId: id },
-      "حضور و غیاب",
     );
-    await baseApi.delete(endpoint, id);
+    await Promise.all(
+      attendances.map((a) => baseApi.delete(API_ENDPOINTS.ATTENDANCE, a.id)),
+    );
+    return baseApi.delete(endpoint, id);
   },
 };

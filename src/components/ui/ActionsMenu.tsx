@@ -1,9 +1,16 @@
-import { MenuCloseContext } from "#/hooks/menuClose.ts";
-import { usePortalPosition } from "#/hooks/usePortalPosition.ts";
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { MoreIcon } from "#/components/common/icons";
+import { MenuCloseContext } from "#/contexts/MenuCloseContext.ts";
 import { useClickOutside } from "#/hooks/useClickOutside.ts";
+import { usePortalPosition } from "#/hooks/usePortalPosition.ts";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 
 interface ActionsMenuProps {
   children: ReactNode;
@@ -12,7 +19,9 @@ interface ActionsMenuProps {
 
 function getMenuItems(container: HTMLElement): HTMLElement[] {
   return Array.from(
-    container.querySelectorAll<HTMLElement>("[role='menuitem']:not([disabled])"),
+    container.querySelectorAll<HTMLElement>(
+      "[role='menuitem']:not([disabled])",
+    ),
   );
 }
 
@@ -31,11 +40,12 @@ function ActionsMenu({ children, label }: ActionsMenuProps) {
 
   const position = usePortalPosition({
     triggerRef: buttonRef,
-    menuRef: menuRef,
+    menuRef,
     defaultWidth: 160,
     defaultHeight: 100,
     viewportPadding: 8,
     openDirection: "down",
+    isOpen,
   });
 
   useEffect(() => {
@@ -47,12 +57,20 @@ function ActionsMenu({ children, label }: ActionsMenuProps) {
         closeMenu(true);
         return;
       }
-      if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Home" && e.key !== "End") return;
+      if (
+        e.key !== "ArrowDown" &&
+        e.key !== "ArrowUp" &&
+        e.key !== "Home" &&
+        e.key !== "End"
+      )
+        return;
       e.preventDefault();
       if (!menuRef.current) return;
       const focusable = getMenuItems(menuRef.current);
       if (focusable.length === 0) return;
-      const currentIdx = focusable.indexOf(document.activeElement as HTMLElement);
+      const currentIdx = focusable.indexOf(
+        document.activeElement as HTMLElement,
+      );
       let nextIdx: number;
       if (e.key === "Home") {
         nextIdx = 0;

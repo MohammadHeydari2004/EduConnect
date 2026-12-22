@@ -12,8 +12,7 @@ import type {
   User,
   UserRole,
 } from "#/types";
-import { useForm } from "react-hook-form";
-import type { SubmitHandler } from "react-hook-form";
+import { useForm, type SubmitHandler } from "react-hook-form";
 import { useEffect } from "react";
 
 type UserFormValues = {

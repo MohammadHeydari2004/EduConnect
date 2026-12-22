@@ -20,8 +20,9 @@ export default function StudentClassesPage() {
     data: classes,
     loading,
     error,
+    refresh,
   } = useAsyncData<ClassItem[]>({
-    fetcher: () => classService.getAll(),
+    fetcher: (signal) => classService.getAll(undefined, signal),
     deps: [],
     fallbackError: "دریافت لیست کلاس‌ها با خطا مواجه شد.",
   });
@@ -41,7 +42,7 @@ export default function StudentClassesPage() {
         {loading ? (
           <Loading />
         ) : error ? (
-          <ErrorAlert message={error} />
+          <ErrorAlert message={error} onRetry={refresh} />
         ) : myClasses.length === 0 ? (
           <EmptyState
             title="شما در هیچ کلاسی ثبت‌نام نکرده‌اید"

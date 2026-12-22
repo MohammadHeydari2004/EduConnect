@@ -1,6 +1,7 @@
 import Button from "#/components/ui/Button.tsx";
 import Card from "#/components/ui/Card.tsx";
 import ConfirmDialog from "#/components/ui/ConfirmDialog.tsx";
+import ErrorAlert from "#/components/ui/ErrorAlert.tsx";
 import Loading from "#/components/common/Loading.tsx";
 import AssignmentForm from "#/pages/assignments/AssignmentForm.tsx";
 import TeacherAssignmentsTable from "#/pages/assignments/TeacherAssignmentsTable.tsx";
@@ -14,8 +15,6 @@ export default function TeacherAssignmentsPage() {
   const {
     currentUser,
     isTeacher,
-    isClassPage,
-    classId,
     myClasses,
     gradingStatsMap,
     filters,
@@ -23,6 +22,9 @@ export default function TeacherAssignmentsPage() {
     resetFilters,
     filteredAssignments,
     assignmentsLoading,
+    lookupsLoading,
+    lookupsError,
+    refreshLookups,
     assignmentModal,
     isDeleting,
     handleOpenCreate,
@@ -47,29 +49,27 @@ export default function TeacherAssignmentsPage() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-xl font-bold text-gray-800 sm:text-2xl max-sm:mt-2.5">
-          {isClassPage && classId
-            ? `تکالیف کلاس: ${getClassName(classId)}`
-            : "تکالیف"}
+          تکالیف
         </h1>
         {isTeacher && (
           <Button onClick={handleOpenCreate}>ایجاد تکلیف جدید</Button>
         )}
       </div>
 
-      {!isClassPage && (
-        <AssignmentFilterCard
-          filters={filters}
-          onChange={(next) => setFilters({ ...filters, ...next })}
-          onReset={resetFilters}
-          classes={myClasses}
-          hasActiveFilters={hasActive}
-        />
-      )}
+      <AssignmentFilterCard
+        filters={filters}
+        onChange={(next) => setFilters({ ...filters, ...next })}
+        onReset={resetFilters}
+        classes={myClasses}
+        hasActiveFilters={hasActive}
+      />
 
-      {assignmentsLoading ? (
+      {assignmentsLoading || lookupsLoading ? (
         <Card noPadding>
           <Loading />
         </Card>
+      ) : lookupsError ? (
+        <ErrorAlert message={lookupsError} onRetry={refreshLookups} />
       ) : filteredAssignments.length === 0 ? (
         <EmptyListState
           items={filteredAssignments}

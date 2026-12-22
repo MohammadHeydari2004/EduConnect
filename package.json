@@ -1,15 +1,15 @@
 {
   "name": "educonnect",
   "private": true,
-  "version": "5.0.0",
+  "version": "5.1.5",
   "type": "module",
   "scripts": {
-    "dev": "vite --strictPort --host",
+    "dev": "vite --strictPort",
     "build": "tsc -b && oxlint ./src --deny-warnings && vite build --mode production",
     "lint": "oxlint ./src --deny-warnings --fix",
     "lint:check": "oxlint ./src --deny-warnings",
     "typecheck": "tsc -b --pretty false",
-    "preview": "vite preview --strictPort --host",
+    "preview": "vite preview --strictPort",
     "server": "cross-env NODE_ENV=production json-server db.json --port 4003 --static ./public",
     "check": "npm run typecheck && npm run lint:check",
     "prepare": "husky"
@@ -20,7 +20,6 @@
     "react-dom": "^19.3.1",
     "react-error-boundary": "^6.1.6",
     "react-hook-form": "^7.91.0",
-    "react-is": "^19.3.1",
     "react-router-dom": "^7.18.5",
     "recharts": "^3.10.1"
   },
@@ -36,7 +35,6 @@
     "husky": "^9.1.7",
     "json-server": "^1.0.0-beta.15",
     "oxlint": "^1.90.0",
-    "prettier": "^3.9.10",
     "tailwindcss": "^4.3.3",
     "typescript": "~7.0.2",
     "vite": "^8.3.5"

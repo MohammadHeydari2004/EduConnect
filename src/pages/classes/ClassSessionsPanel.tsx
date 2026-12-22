@@ -3,11 +3,10 @@ import Button from "#/components/ui/Button.tsx";
 import Card from "#/components/ui/Card.tsx";
 import ConfirmDialog from "#/components/ui/ConfirmDialog.tsx";
 import { useToast } from "#/hooks/useToast.ts";
-import { showErrorToast } from "#/hooks/useToastHelpers.ts";
 import SessionForm from "#/pages/classes/SessionForm.tsx";
 import { sessionService } from "#/services/session.ts";
 import type { ClassItem, Session } from "#/types";
-import { formatDate } from "#/utils";
+import { formatDate, showErrorToast } from "#/utils";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -37,7 +36,7 @@ function ClassSessionsPanel({
 
   const sortedSessions = useMemo(
     () =>
-      [...sessions].sort(
+      sessions.toSorted(
         (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
       ),
     [sessions],

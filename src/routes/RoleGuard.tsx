@@ -15,7 +15,7 @@ function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
     return <Navigate to={user ? "/unauthorized" : "/login"} replace />;
   }
 
-  return <>{children}</>;
+  return children;
 }
 
 export default RoleGuard;

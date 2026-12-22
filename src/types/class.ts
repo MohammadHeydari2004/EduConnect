@@ -19,10 +19,7 @@ export interface ClassItem {
   readonly updatedAt?: string;
 }
 
-export type ClassFormValues = Omit<
-  ClassItem,
-  "id" | "createdAt" | "updatedAt"
->;
+export type ClassFormValues = Omit<ClassItem, "id" | "createdAt" | "updatedAt">;
 
 export interface ClassFiltersValues {
   search: string;

@@ -1,4 +1,4 @@
-import ToastContext from "#/contexts/ToastContext.ts";
+import { ToastContext } from "#/contexts/ToastContext.ts";
 import { useContext } from "react";
 
 export function useToast() {

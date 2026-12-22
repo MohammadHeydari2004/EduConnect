@@ -1,5 +1,5 @@
-import { validateLength } from "#/utils/validation.ts";
 import type { TitleRule } from "#/types";
+import { validateLength } from "#/utils/validation.ts";
 
 export function validateTitle(
   value: string,

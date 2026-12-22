@@ -16,6 +16,7 @@ interface UseAsyncDataResult<T> {
   data: T | null;
   loading: boolean;
   error: string;
+  refreshError: string;
   refresh: () => void;
 }
 
@@ -27,6 +28,7 @@ export function useAsyncData<T>({
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshError, setRefreshError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
   const fetcherRef = useRef(fetcher);
@@ -62,10 +64,12 @@ export function useAsyncData<T>({
       dataRef.current = null;
       setLoading(true);
       setError("");
+      setRefreshError("");
     } else {
       const hasData = dataRef.current !== null;
       setLoading(!hasData);
       setError("");
+      setRefreshError("");
     }
 
     fetcherRef
@@ -75,13 +79,20 @@ export function useAsyncData<T>({
         dataRef.current = result;
         setData(result);
         setError("");
+        setRefreshError("");
       })
       .catch((err: unknown) => {
         if (ignore || signal.aborted) return;
         if (err instanceof DOMException && err.name === "AbortError") {
           return;
         }
-        setError(err instanceof Error ? err.message : fallbackRef.current);
+        const message =
+          err instanceof Error ? err.message : fallbackRef.current;
+        if (dataRef.current !== null) {
+          setRefreshError(message);
+        } else {
+          setError(message);
+        }
       })
       .finally(() => {
         if (!ignore && !signal.aborted) {
@@ -93,7 +104,8 @@ export function useAsyncData<T>({
       ignore = true;
       controller.abort();
     };
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshKey, ...deps]);
 
-  return { data, loading, error, refresh };
+  return { data, loading, error, refreshError, refresh };
 }

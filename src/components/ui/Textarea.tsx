@@ -1,7 +1,4 @@
-import {
-  FieldWrapper,
-  useField,
-} from "#/components/ui/FieldWrapper.tsx";
+import { FieldWrapper, useField } from "#/components/ui/FieldWrapper.tsx";
 import { forwardRef, type TextareaHTMLAttributes } from "react";
 
 interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {

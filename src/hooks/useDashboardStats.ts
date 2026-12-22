@@ -1,6 +1,6 @@
-import { useMemo } from "react";
-import { buildChartSummary, buildGradingStats, getRecentItems } from "#/utils";
 import type { Assignment, ClassItem, Session, Submission } from "#/types";
+import { buildChartSummary, buildGradingStats, getRecentItems } from "#/utils";
+import { useMemo } from "react";
 
 export function useGradingStats(
   myClasses: ClassItem[],
@@ -21,15 +21,16 @@ export function useGradingStats(
       return classId && myClassIdSet.has(classId) ? classId : undefined;
     });
 
-    myClasses.forEach((c) => {
+    for (const c of myClasses) {
       if (!classStats.has(c.id)) {
         classStats.set(c.id, { graded: 0, total: 0 });
       }
-    });
+    }
 
     return myClasses.map((c) => {
       const stats = classStats.get(c.id)!;
       return {
+        id: c.id,
         name: c.title,
         graded: stats.graded,
         pending: stats.total - stats.graded,
@@ -46,6 +47,7 @@ export function useRecentSessions(sessions: Session[]): Session[] {
   );
 }
 
+// برای aria-label و صفحه خوان ها
 export function useChartSummary(
   chartData: { name: string; totalSubmissions: number; graded: number }[],
 ): string {

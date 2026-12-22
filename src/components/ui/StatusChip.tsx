@@ -1,13 +1,12 @@
-import type { AttendanceStatus, RecordStatus, SubmissionStatus } from "#/types";
-import { ATTENDANCE_LABELS } from "#/configs/constants";
 import {
+  CheckIcon,
   ClockIcon,
   CloseIcon,
-  CheckIcon,
-  HourglassIcon,
   SendIcon,
   StarIcon,
 } from "#/components/common/icons";
+import { ATTENDANCE_LABELS } from "#/configs/constants";
+import type { AttendanceStatus, RecordStatus, SubmissionStatus } from "#/types";
 
 type StatusType = RecordStatus | AttendanceStatus | SubmissionStatus;
 
@@ -21,7 +20,6 @@ type StatusIconComponent =
   | typeof CheckIcon
   | typeof CloseIcon
   | typeof ClockIcon
-  | typeof HourglassIcon
   | typeof SendIcon
   | typeof StarIcon;
 
@@ -73,11 +71,6 @@ const statusConfig: Record<StatusType, StatusConfig> = {
     className: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
     Icon: StarIcon,
   },
-  pending: {
-    label: "در انتظار",
-    className: "bg-orange-50 text-orange-700 ring-orange-600/20",
-    Icon: HourglassIcon,
-  },
   returned: {
     label: "برگشتی",
     className: "bg-purple-50 text-purple-700 ring-purple-600/20",
@@ -85,9 +78,18 @@ const statusConfig: Record<StatusType, StatusConfig> = {
   },
 };
 
-function StatusChip({ status, className = "", fallbackLabel }: StatusChipProps) {
-  const config: StatusConfig | undefined = status ? statusConfig[status] : undefined;
-  const resolved: StatusConfig = config ?? { ...FALLBACK_CONFIG, label: fallbackLabel ?? FALLBACK_CONFIG.label };
+function StatusChip({
+  status,
+  className = "",
+  fallbackLabel,
+}: StatusChipProps) {
+  const config: StatusConfig | undefined = status
+    ? statusConfig[status]
+    : undefined;
+  const resolved: StatusConfig = config ?? {
+    ...FALLBACK_CONFIG,
+    label: fallbackLabel ?? FALLBACK_CONFIG.label,
+  };
   const Icon = resolved.Icon;
 
   return (

@@ -3,11 +3,11 @@ import {
   ToastContext,
   type ToastType,
 } from "#/contexts/ToastContext.ts";
-import type { ApiErrorInfo } from "#/types";
 import {
   type ReactNode,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -33,7 +33,9 @@ interface ToastProviderProps {
 
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
+    new Map(),
+  );
 
   const stopTimer = useCallback((id: string) => {
     const timer = timersRef.current.get(id);
@@ -64,11 +66,13 @@ export function ToastProvider({ children }: ToastProviderProps) {
   );
 
   const addToast = useCallback(
-    (message: string, type: ToastType = "info", errorInfo?: ApiErrorInfo) => {
+    (message: string, type: ToastType = "info") => {
       const id = createToastId();
       setToasts((prev) => {
-        const next = [...prev, { id, message, type, ...(errorInfo !== undefined ? { errorInfo } : {}) }];
-        return next.length > MAX_TOASTS ? next.slice(next.length - MAX_TOASTS) : next;
+        const next = [...prev, { id, message, type }];
+        return next.length > MAX_TOASTS
+          ? next.slice(next.length - MAX_TOASTS)
+          : next;
       });
 
       startTimer(id);
@@ -76,17 +80,12 @@ export function ToastProvider({ children }: ToastProviderProps) {
     [startTimer],
   );
 
-  const showErrorWithInfo = useCallback(
-    (message: string, errorInfo?: ApiErrorInfo) => {
-      addToast(message, "error", errorInfo);
-    },
-    [addToast],
-  );
+  const value = useMemo(() => ({ addToast }), [addToast]);
 
   useEffect(() => {
     const timers = timersRef.current;
     return () => {
-      timers.forEach((timer) => clearTimeout(timer));
+      for (const timer of timers.values()) clearTimeout(timer);
       timers.clear();
     };
   }, []);
@@ -100,30 +99,28 @@ export function ToastProvider({ children }: ToastProviderProps) {
   }, [toasts, stopTimer]);
 
   return (
-    <ToastContext.Provider value={{ addToast, showErrorWithInfo }}>
+    <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed top-4 start-4 z-100 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3">
+      <div className="pointer-events-none fixed top-4 inset-s-4 z-100 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3">
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role={toast.type === "error" ? "alert" : "status"}
             tabIndex={0}
             onMouseEnter={() => stopTimer(toast.id)}
-            onMouseLeave={() => startTimer(toast.id)}
+            onMouseLeave={() => {
+              if (toasts.some((t) => t.id === toast.id)) startTimer(toast.id);
+            }}
             onFocus={() => stopTimer(toast.id)}
-            onBlur={() => startTimer(toast.id)}
+            onBlur={() => {
+              if (toasts.some((t) => t.id === toast.id)) startTimer(toast.id);
+            }}
             className={`pointer-events-auto flex items-center gap-3 rounded-lg border p-4 shadow-lg ${VARIANT_CLASSES[toast.type]}`}
           >
             <div className="flex-1">
               <p className="text-sm leading-relaxed font-medium">
                 {toast.message}
               </p>
-              {toast.errorInfo && (
-                <p className="mt-1 text-xs opacity-70">
-                  {toast.errorInfo.status ? `(status ${toast.errorInfo.status})` : ""}
-                  {toast.errorInfo.code ? ` · کد: ${toast.errorInfo.code}` : ""}
-                </p>
-              )}
             </div>
             <button
               onClick={() => removeToast(toast.id)}

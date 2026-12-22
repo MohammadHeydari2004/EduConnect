@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { EMPTY_DASHBOARD_DATA } from "#/configs/constants";
 import { useAsyncData } from "#/hooks/useAsyncData.ts";
 import { useMapById } from "#/hooks/useMapById.ts";
 import { announcementService } from "#/services/announcement.ts";
@@ -8,7 +8,6 @@ import { classService } from "#/services/class.ts";
 import { sessionService } from "#/services/session.ts";
 import { submissionService } from "#/services/submission.ts";
 import { userService } from "#/services/user.ts";
-import { EMPTY_DASHBOARD_DATA } from "#/configs/constants";
 import type {
   Announcement,
   Assignment,
@@ -20,6 +19,8 @@ import type {
   Submission,
   User,
 } from "#/types";
+import { isDeadlineExpired } from "#/utils";
+import { useMemo } from "react";
 
 interface TeacherFilteredData {
   myClasses: ClassItem[];
@@ -42,6 +43,13 @@ interface StudentFilteredData {
   submittedAssignmentIds: Set<string>;
 }
 
+interface UseDashboardDataResult {
+  data: DashboardData;
+  loading: boolean;
+  error: string | null;
+  refresh: () => void;
+}
+
 function filterMyClasses(
   classes: ClassItem[],
   userId: ID,
@@ -49,7 +57,7 @@ function filterMyClasses(
 ): ClassItem[] {
   return role === "teacher"
     ? classes.filter((c) => c.teacherId === userId)
-    : classes.filter((c) => (c.studentIds || []).includes(userId));
+    : classes.filter((c) => c.studentIds.includes(userId));
 }
 
 function useMyClassDerivations(myClasses: ClassItem[]) {
@@ -61,9 +69,7 @@ function useMyClassDerivations(myClasses: ClassItem[]) {
   return { myClassIdSet, classMap };
 }
 
-function getSubmittedAssignmentIds(
-  submissions: Submission[],
-): Set<string> {
+function getSubmittedAssignmentIds(submissions: Submission[]): Set<string> {
   return new Set(submissions.map((s) => s.assignmentId));
 }
 
@@ -71,7 +77,60 @@ function getPendingAssignments(
   assignments: Assignment[],
   submittedAssignmentIds: Set<string>,
 ): Assignment[] {
-  return assignments.filter((a) => !submittedAssignmentIds.has(a.id));
+  return assignments.filter(
+    (a) => !submittedAssignmentIds.has(a.id) && !isDeadlineExpired(a.deadline),
+  );
+}
+
+async function fetchRawDashboardData(
+  role: User["role"],
+  userId: ID | undefined,
+  signal?: AbortSignal,
+): Promise<DashboardData> {
+  const isAdminRole = role === "admin";
+  const isStudentRole = role === "student";
+
+  const [
+    users,
+    classes,
+    sessions,
+    assignments,
+    submissions,
+    attendances,
+    announcements,
+  ] = await Promise.all([
+    isAdminRole
+      ? userService.getAll(undefined, signal)
+      : Promise.resolve<User[]>([]),
+    classService.getAll(undefined, signal),
+    isStudentRole
+      ? Promise.resolve<Session[]>([])
+      : sessionService.getAll(undefined, signal),
+    assignmentService.getAll(undefined, signal),
+    isAdminRole
+      ? Promise.resolve<Submission[]>([])
+      : isStudentRole && userId
+        ? submissionService.getAll({ studentId: userId }, signal)
+        : submissionService.getAll(undefined, signal),
+    isStudentRole
+      ? attendanceService.getAll(
+          userId ? { studentId: userId } : undefined,
+          signal,
+        )
+      : Promise.resolve<Attendance[]>([]),
+    isAdminRole
+      ? Promise.resolve<Announcement[]>([])
+      : announcementService.getAll(undefined, signal),
+  ]);
+  return {
+    users,
+    classes,
+    sessions,
+    assignments,
+    submissions,
+    attendances,
+    announcements,
+  };
 }
 
 export function useTeacherDashboardData(
@@ -180,50 +239,6 @@ export function useStudentDashboardData(
   };
 }
 
-async function fetchRawDashboardData(
-  role: User["role"],
-  signal?: AbortSignal,
-): Promise<DashboardData> {
-  const isAdminRole = role === "admin";
-  const isStudentRole = role === "student";
-
-  const [users, classes, sessions, assignments, submissions, attendances, announcements] =
-    await Promise.all([
-      isAdminRole
-        ? userService.getAll(undefined, signal)
-        : Promise.resolve<User[]>([]),
-      classService.getAll(undefined, signal),
-      isStudentRole
-        ? Promise.resolve<Session[]>([])
-        : sessionService.getAll(undefined, signal),
-      assignmentService.getAll(undefined, signal),
-      isAdminRole
-        ? Promise.resolve<Submission[]>([])
-        : submissionService.getAll(undefined, signal),
-      isStudentRole
-        ? attendanceService.getAll(undefined, signal)
-        : Promise.resolve<Attendance[]>([]),
-      isAdminRole
-        ? Promise.resolve<Announcement[]>([])
-        : announcementService.getAll(undefined, signal),
-    ]);
-  return {
-    users,
-    classes,
-    sessions,
-    assignments,
-    submissions,
-    attendances,
-    announcements,
-  };
-}
-
-interface UseDashboardDataResult {
-  data: DashboardData;
-  loading: boolean;
-  error: string | null;
-}
-
 export function useDashboardData(
   user: User | null | undefined,
 ): UseDashboardDataResult {
@@ -231,10 +246,11 @@ export function useDashboardData(
 
   const fetcher = useMemo(() => {
     if (!role) return () => Promise.resolve(EMPTY_DASHBOARD_DATA);
-    return (signal?: AbortSignal) => fetchRawDashboardData(role, signal);
-  }, [role]);
+    return (signal?: AbortSignal) =>
+      fetchRawDashboardData(role, user?.id, signal);
+  }, [role, user?.id]);
 
-  const { data, loading, error } = useAsyncData<DashboardData>({
+  const { data, loading, error, refresh } = useAsyncData<DashboardData>({
     fetcher,
     deps: [user?.id, role],
     fallbackError: "خطا در بارگذاری داده‌های داشبورد.",
@@ -244,5 +260,6 @@ export function useDashboardData(
     data: data ?? EMPTY_DASHBOARD_DATA,
     loading,
     error,
+    refresh,
   };
 }

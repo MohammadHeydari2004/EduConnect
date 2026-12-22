@@ -16,9 +16,9 @@ export const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 const NAME_MIN_LENGTH = 3;
 const NAME_MAX_LENGTH = 50;
-const EMAIL_MAX_LENGTH = 100;
+const EMAIL_MAX_LENGTH = 50;
 const PASSWORD_MIN_LENGTH = 6;
-const PASSWORD_MAX_LENGTH = 128;
+const PASSWORD_MAX_LENGTH = 35;
 
 export const validateName = (value: string | undefined): string | undefined =>
   validateLength(value, "نام", {
@@ -26,7 +26,9 @@ export const validateName = (value: string | undefined): string | undefined =>
     max: NAME_MAX_LENGTH,
   });
 
-export const validateEmail = (value: string | undefined): string | undefined => {
+export const validateEmail = (
+  value: string | undefined,
+): string | undefined => {
   if (!value || !value.trim()) return "ایمیل الزامی است.";
   const trimmed = value.trim();
   if (!emailRegex.test(trimmed)) return "فرمت ایمیل معتبر نیست.";
@@ -35,7 +37,9 @@ export const validateEmail = (value: string | undefined): string | undefined => 
   return undefined;
 };
 
-export const validatePassword = (value: string | undefined): string | undefined =>
+export const validatePassword = (
+  value: string | undefined,
+): string | undefined =>
   validateLength(value, "رمز عبور", {
     min: PASSWORD_MIN_LENGTH,
     max: PASSWORD_MAX_LENGTH,

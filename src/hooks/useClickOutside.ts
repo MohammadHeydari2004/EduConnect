@@ -13,7 +13,7 @@ export function useClickOutside(
   useEffect(() => {
     if (!active) return;
 
-    const handler = (event: MouseEvent | TouchEvent) => {
+    const handler = (event: PointerEvent) => {
       const target = event.target as Node;
       const contained = refsRef.current.some(
         (ref) => ref.current && ref.current.contains(target),
@@ -21,11 +21,9 @@ export function useClickOutside(
       if (!contained) callbackRef.current();
     };
 
-    document.addEventListener("mousedown", handler);
-    document.addEventListener("touchstart", handler);
+    document.addEventListener("pointerdown", handler);
     return () => {
-      document.removeEventListener("mousedown", handler);
-      document.removeEventListener("touchstart", handler);
+      document.removeEventListener("pointerdown", handler);
     };
   }, [active]);
 }

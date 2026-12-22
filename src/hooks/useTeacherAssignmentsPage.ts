@@ -1,12 +1,12 @@
 import { TOAST_MESSAGES } from "#/configs/constants";
-import {
-  assignmentFilterConfigs,
-  initialAssignmentFilters,
-} from "#/pages/assignments/assignmentFilters.ts";
 import { useAuth } from "#/contexts/AuthContext.ts";
 import { useAssignmentLookups } from "#/hooks/useAssignmentLookups.ts";
 import { useCrudPage } from "#/hooks/useCrudPage.ts";
 import { useToast } from "#/hooks/useToast.ts";
+import {
+  assignmentFilterConfigs,
+  initialAssignmentFilters,
+} from "#/pages/assignments/assignmentFilters.ts";
 import { assignmentService } from "#/services/assignment.ts";
 import type {
   Assignment,
@@ -22,20 +22,23 @@ import {
   isTeacher,
 } from "#/utils";
 import { useCallback, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export function useTeacherAssignmentsPage() {
-  const { classId: classIdParam } = useParams<{ classId?: string }>();
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
   const { addToast } = useToast();
-
-  const { classes, userMap, classMap, gradingStatsMap } = useAssignmentLookups();
-
+  const {
+    classes,
+    userMap,
+    classMap,
+    gradingStatsMap,
+    loading: lookupsLoading,
+    error: lookupsError,
+    refreshLookups,
+  } = useAssignmentLookups();
   const isAdminUser = isAdmin(currentUser);
   const isTeacherUser = isTeacher(currentUser);
-  const classId = classIdParam ?? null;
-  const isClassPage = !!classIdParam;
 
   const myClasses = useMemo(() => {
     if (!currentUser) return [];
@@ -49,22 +52,21 @@ export function useTeacherAssignmentsPage() {
     (userId: ID) => getUserNameFromMap(userMap, userId),
     [userMap],
   );
+  
   const getClassName = useCallback(
-    (classId: ID) => getClassNameFromMap(classMap, classId),
+    (id: ID) => getClassNameFromMap(classMap, id),
     [classMap],
   );
 
   const extraPredicate = useCallback(
     (assignment: Assignment) => {
-      if (isClassPage && classId && assignment.classId !== classId)
-        return false;
       if (isTeacherUser) {
         const cls = classMap.get(assignment.classId);
         if (!cls || cls.teacherId !== currentUser?.id) return false;
       }
       return true;
     },
-    [isClassPage, classId, isTeacherUser, classMap, currentUser],
+    [isTeacherUser, classMap, currentUser],
   );
 
   const crud = useCrudPage<
@@ -84,12 +86,6 @@ export function useTeacherAssignmentsPage() {
     filterConfigs: assignmentFilterConfigs,
     extraPredicate,
     fallbackError: TOAST_MESSAGES.FETCH_ERROR,
-    onCreateSuccess: () => {
-      addToast(TOAST_MESSAGES.ASSIGNMENT_CREATE_SUCCESS, "success");
-    },
-    onUpdateSuccess: () => {
-      addToast(TOAST_MESSAGES.ASSIGNMENT_UPDATE_SUCCESS, "success");
-    },
     onDeleteSuccess: () => {
       addToast(TOAST_MESSAGES.ASSIGNMENT_DELETE_SUCCESS, "success");
     },
@@ -107,18 +103,19 @@ export function useTeacherAssignmentsPage() {
   const handleAssignmentSuccess = useCallback(() => {
     handleAssignmentFormClose();
     crud.state.refresh();
-  }, [handleAssignmentFormClose, crud.state.refresh]);
+  }, [handleAssignmentFormClose, crud.state]);
 
   return {
     currentUser,
     isAdmin: isAdminUser,
     isTeacher: isTeacherUser,
-    isClassPage,
-    classId,
     myClasses,
     userMap,
     classMap,
     gradingStatsMap,
+    lookupsLoading,
+    lookupsError,
+    refreshLookups,
     filters: crud.state.filters,
     setFilters: crud.state.setFilters,
     resetFilters: crud.state.resetFilters,

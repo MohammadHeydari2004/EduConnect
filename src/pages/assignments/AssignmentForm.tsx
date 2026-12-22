@@ -4,12 +4,12 @@ import Input from "#/components/ui/Input.tsx";
 import Modal from "#/components/ui/Modal.tsx";
 import Select from "#/components/ui/Select.tsx";
 import Textarea from "#/components/ui/Textarea.tsx";
+import { FORM_PLACEHOLDERS } from "#/configs/constants";
 import { useToast } from "#/hooks/useToast.ts";
 import { validateAssignmentForm } from "#/pages/assignments/validators.ts";
-import type { Assignment, AssignmentFormErrors, ClassItem, ID } from "#/types";
 import { assignmentService } from "#/services/assignment.ts";
-import { showErrorToast } from "#/hooks/useToastHelpers.ts";
-import { FORM_PLACEHOLDERS } from "#/configs/constants";
+import type { Assignment, AssignmentFormErrors, ClassItem, ID } from "#/types";
+import { showErrorToast } from "#/utils";
 import { useCallback, useMemo, useState } from "react";
 
 interface Props {
@@ -18,6 +18,15 @@ interface Props {
   teacherId: ID;
   onClose: () => void;
   onSuccess: (assignment: Assignment) => void;
+}
+
+function toLocalDateString(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export default function AssignmentForm({
@@ -34,17 +43,18 @@ export default function AssignmentForm({
     initialData?.description ?? "",
   );
   const [deadline, setDeadline] = useState(
-    initialData?.deadline?.split("T")[0] ?? "",
+    initialData?.deadline ? toLocalDateString(initialData.deadline) : "",
   );
   const [classId, setClassId] = useState(initialData?.classId ?? "");
   const [errors, setErrors] = useState<AssignmentFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const classOptions = useMemo(
-    () => availableClasses.map((c) => ({
-      label: c.title || "(بدون عنوان)",
-      value: c.id,
-    })),
+    () =>
+      availableClasses.map((c) => ({
+        label: c.title || "(بدون عنوان)",
+        value: c.id,
+      })),
     [availableClasses],
   );
 
@@ -59,16 +69,21 @@ export default function AssignmentForm({
   );
 
   const handleSubmit = async () => {
+    if (isSubmitting) return;
     const validationErrors = validateAssignmentForm({
       title,
       classId,
       deadline,
-      originalDeadline: initialData?.deadline?.split("T")[0] ?? "",
+      originalDeadline: initialData?.deadline
+        ? toLocalDateString(initialData.deadline)
+        : "",
     });
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
-    const payloadDeadline = deadline ? `${deadline}T23:59:59.999` : "";
+    const payloadDeadline = deadline
+      ? new Date(`${deadline}T23:59:59.999`).toISOString()
+      : "";
 
     const payload = {
       title,
@@ -98,7 +113,9 @@ export default function AssignmentForm({
     } catch (err) {
       showErrorToast(
         addToast,
-        err instanceof Error ? err.message : "خطا در ذخیره تکلیف. لطفاً دوباره تلاش کنید.",
+        err instanceof Error
+          ? err.message
+          : "خطا در ذخیره تکلیف. لطفاً دوباره تلاش کنید.",
       );
     } finally {
       setIsSubmitting(false);
@@ -113,7 +130,7 @@ export default function AssignmentForm({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void handleSubmit();
+          handleSubmit();
         }}
         className="space-y-4"
       >
@@ -166,7 +183,7 @@ export default function AssignmentForm({
           <Button type="button" variant="secondary" onClick={onClose}>
             انصراف
           </Button>
-          <Button type="submit">
+          <Button type="submit" isLoading={isSubmitting}>
             {isSubmitting ? "در حال ذخیره..." : "ذخیره"}
           </Button>
         </div>

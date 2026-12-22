@@ -55,7 +55,7 @@ export default function AnnouncementCard({
                 <span
                   className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-600"
                   aria-hidden="true"
-                ></span>
+                />
                 جدید
               </Badge>
             )}

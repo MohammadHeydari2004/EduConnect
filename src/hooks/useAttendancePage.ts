@@ -3,7 +3,6 @@ import { useAuth } from "#/contexts/AuthContext.ts";
 import { useAsyncData } from "#/hooks/useAsyncData.ts";
 import { useMapById } from "#/hooks/useMapById.ts";
 import { useToast } from "#/hooks/useToast.ts";
-import { showErrorToast } from "#/hooks/useToastHelpers.ts";
 import { attendanceService } from "#/services/attendance.ts";
 import { classService } from "#/services/class.ts";
 import { sessionService } from "#/services/session.ts";
@@ -15,7 +14,7 @@ import type {
   Session,
   User,
 } from "#/types";
-import { isAdmin, isTeacher } from "#/utils";
+import { isAdmin, isTeacher, showErrorToast } from "#/utils";
 import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -32,12 +31,11 @@ function fetchAttendancePageData(
 ): Promise<AttendancePageData> {
   return Promise.all([
     classService.getAll(undefined, signal),
-    studentId ? Promise.resolve<User[]>([]) : userService.getAll(undefined, signal),
+    studentId
+      ? Promise.resolve<User[]>([])
+      : userService.getAll(undefined, signal),
     sessionService.getAll(undefined, signal),
-    attendanceService.getAll(
-      studentId ? { studentId } : undefined,
-      signal,
-    ),
+    attendanceService.getAll(studentId ? { studentId } : undefined, signal),
   ]).then(([classes, users, sessions, attendances]) => ({
     classes,
     users,
@@ -50,10 +48,8 @@ export function useAttendancePage() {
   const { user: currentUser } = useAuth();
   const { addToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
-
   const studentId =
     currentUser?.role === "student" ? currentUser.id : undefined;
-
   const {
     data: pageData,
     loading,
@@ -64,41 +60,20 @@ export function useAttendancePage() {
     deps: [studentId],
     fallbackError: TOAST_MESSAGES.FETCH_ERROR,
   });
-
   const selectedClassId = searchParams.get("classId") ?? "";
   const selectedSessionId = searchParams.get("sessionId") ?? "";
-
   const [draftBySession, setDraftBySession] = useState<
     Record<string, Record<string, AttendanceStatus>>
   >({});
   const [isSaving, setIsSaving] = useState(false);
-
   const isAdminUser = isAdmin(currentUser);
   const isTeacherUser = isTeacher(currentUser);
   const isStudent = currentUser?.role === "student";
-
-  const classes = pageData?.classes ?? [];
-  const users = pageData?.users ?? [];
-  const sessions = pageData?.sessions ?? [];
-  const attendances = pageData?.attendances ?? [];
-
+  const classes = useMemo(() => pageData?.classes ?? [], [pageData]);
+  const users = useMemo(() => pageData?.users ?? [], [pageData]);
+  const sessions = useMemo(() => pageData?.sessions ?? [], [pageData]);
+  const attendances = useMemo(() => pageData?.attendances ?? [], [pageData]);
   const classMap = useMapById(classes);
-
-  const sessionAttendances = useMemo(() => {
-    if (!selectedSessionId) return {};
-    const map: Record<string, AttendanceStatus> = {};
-    for (const a of attendances) {
-      if (a.sessionId === selectedSessionId) {
-        map[a.studentId] = a.status;
-      }
-    }
-    return map;
-  }, [attendances, selectedSessionId]);
-
-  const draftAttendanceMap = {
-    ...sessionAttendances,
-    ...draftBySession[selectedSessionId],
-  };
 
   const availableClasses = useMemo(() => {
     if (isAdminUser) return classes;
@@ -107,46 +82,83 @@ export function useAttendancePage() {
     return [];
   }, [classes, isAdminUser, isTeacherUser, currentUser]);
 
+  const effectiveClassId = useMemo(() => {
+    if (!selectedClassId) return "";
+    return availableClasses.some((c) => c.id === selectedClassId)
+      ? selectedClassId
+      : "";
+  }, [selectedClassId, availableClasses]);
+
+  const effectiveSessionId = useMemo(() => {
+    if (!effectiveClassId || !selectedSessionId) return "";
+    return sessions.some(
+      (s) => s.id === selectedSessionId && s.classId === effectiveClassId,
+    )
+      ? selectedSessionId
+      : "";
+  }, [selectedSessionId, effectiveClassId, sessions]);
+
+  const sessionAttendances = useMemo(() => {
+    if (!effectiveSessionId) return {};
+    const map: Record<string, AttendanceStatus> = {};
+    for (const a of attendances) {
+      if (a.sessionId === effectiveSessionId) {
+        map[a.studentId] = a.status;
+      }
+    }
+    return map;
+  }, [attendances, effectiveSessionId]);
+
+  const draftAttendanceMap = useMemo(
+    () => ({
+      ...sessionAttendances,
+      ...draftBySession[effectiveSessionId],
+    }),
+    [sessionAttendances, draftBySession, effectiveSessionId],
+  );
+
   const availableSessions = useMemo(() => {
-    if (!selectedClassId) return [];
+    if (!effectiveClassId) return [];
     return sessions
-      .filter((s) => s.classId === selectedClassId)
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  }, [sessions, selectedClassId]);
+      .filter((s) => s.classId === effectiveClassId)
+      .toSorted(
+        (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+      );
+  }, [sessions, effectiveClassId]);
 
   const classStudents = useMemo(() => {
-    if (!selectedClassId) return [];
-    const cls = classMap.get(selectedClassId);
+    if (!effectiveClassId) return [];
+    const cls = classMap.get(effectiveClassId);
     if (!cls) return [];
     const studentIdSet = new Set(cls.studentIds || []);
     return users.filter((u) => studentIdSet.has(u.id));
-  }, [classMap, users, selectedClassId]);
+  }, [classMap, users, effectiveClassId]);
 
   const handleStatusChange = useCallback(
-    (studentId: string, status: AttendanceStatus) => {
+    (id: string, status: AttendanceStatus) => {
       setDraftBySession((prev) => ({
         ...prev,
-        [selectedSessionId]: {
-          ...(prev[selectedSessionId]),
-          [studentId]: status,
+        [effectiveSessionId]: {
+          ...prev[effectiveSessionId],
+          [id]: status,
         },
       }));
     },
-    [selectedSessionId],
+    [effectiveSessionId],
   );
 
   const setAllStatus = useCallback(
     (status: AttendanceStatus) => {
       const newMap: Record<string, AttendanceStatus> = {};
-      classStudents.forEach((s) => {
+      for (const s of classStudents) {
         newMap[s.id] = status;
-      });
+      }
       setDraftBySession((prev) => ({
         ...prev,
-        [selectedSessionId]: newMap,
+        [effectiveSessionId]: newMap,
       }));
     },
-    [classStudents, selectedSessionId],
+    [classStudents, effectiveSessionId],
   );
 
   const handleMarkAllPresent = useCallback(
@@ -159,7 +171,8 @@ export function useAttendancePage() {
   );
 
   const handleSave = useCallback(async () => {
-    if (!selectedSessionId || !selectedClassId) return;
+    if (isSaving) return;
+    if (!effectiveSessionId || !effectiveClassId) return;
     setIsSaving(true);
     try {
       const records = classStudents.map((student) => ({
@@ -167,8 +180,8 @@ export function useAttendancePage() {
         status: draftAttendanceMap[student.id] ?? "present",
       }));
       await attendanceService.saveAttendanceForSession(
-        selectedSessionId,
-        selectedClassId,
+        effectiveSessionId,
+        effectiveClassId,
         records,
       );
       addToast(TOAST_MESSAGES.ATTENDANCE_SAVE_SUCCESS, "success");
@@ -176,14 +189,17 @@ export function useAttendancePage() {
     } catch (err) {
       showErrorToast(
         addToast,
-        err instanceof Error ? err.message : TOAST_MESSAGES.ATTENDANCE_SAVE_ERROR,
+        err instanceof Error
+          ? err.message
+          : TOAST_MESSAGES.ATTENDANCE_SAVE_ERROR,
       );
     } finally {
       setIsSaving(false);
     }
   }, [
-    selectedSessionId,
-    selectedClassId,
+    isSaving,
+    effectiveSessionId,
+    effectiveClassId,
     classStudents,
     draftAttendanceMap,
     refresh,
@@ -228,8 +244,9 @@ export function useAttendancePage() {
     isStudent,
     loading,
     error,
-    selectedClassId,
-    selectedSessionId,
+    refresh,
+    selectedClassId: effectiveClassId,
+    selectedSessionId: effectiveSessionId,
     availableClasses,
     availableSessions,
     classStudents,

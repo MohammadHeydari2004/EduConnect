@@ -41,11 +41,7 @@ function ConfirmDialog({
         <Button variant="secondary" onClick={onClose} disabled={isLoading}>
           {cancelText}
         </Button>
-        <Button
-          variant="danger"
-          onClick={onConfirm}
-          isLoading={isLoading}
-        >
+        <Button variant="danger" onClick={onConfirm} isLoading={isLoading}>
           {confirmText}
         </Button>
       </div>

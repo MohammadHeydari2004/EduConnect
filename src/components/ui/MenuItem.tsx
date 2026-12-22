@@ -1,4 +1,4 @@
-import { useMenuClose } from "#/hooks/menuClose.ts";
+import { useMenuClose } from "#/hooks/useMenuClose";
 import type { ReactNode } from "react";
 
 const BASE_CLASS =
@@ -30,7 +30,11 @@ export default function MenuItem({
   ariaLabel,
 }: MenuItemProps) {
   const close = useMenuClose();
-  const tone: MenuItemTone = disabled ? "disabled" : danger ? "danger" : "default";
+  const tone: MenuItemTone = disabled
+    ? "disabled"
+    : danger
+      ? "danger"
+      : "default";
   const handleClick = () => {
     if (disabled) return;
     onAction();
@@ -45,7 +49,11 @@ export default function MenuItem({
       className={`${BASE_CLASS} ${TONE_CLASSES[tone]}`}
       aria-label={ariaLabel}
     >
-      {icon && <span className="shrink-0" aria-hidden="true">{icon}</span>}
+      {icon && (
+        <span className="shrink-0" aria-hidden="true">
+          {icon}
+        </span>
+      )}
       {label}
     </button>
   );

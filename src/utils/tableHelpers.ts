@@ -1,15 +1,17 @@
 import type { Assignment, ID, Submission } from "#/types";
-import { MS_PER_DAY } from "./formatDate.ts";
 import { isDeadlineExpired } from "./deadline.ts";
+import { MS_PER_DAY } from "./formatDate.ts";
 
 type StatusColor = "green" | "yellow" | "red";
 
 export const NEAR_DEADLINE_DAYS = 3;
+
 export const NEAR_DEADLINE_HOURS = 24;
 
 export function getDeadlineColor(deadline: string): StatusColor {
   const now = Date.now();
   const deadlineTime = new Date(deadline).getTime();
+  if (Number.isNaN(deadlineTime)) return "red";
   const diffMs = deadlineTime - now;
   const diffDays = diffMs / MS_PER_DAY;
 
@@ -26,6 +28,8 @@ export function getDeadlineColorClass(color: StatusColor): string {
       return "text-yellow-600";
     case "red":
       return "text-red-600";
+    default:
+      return "text-gray-600";
   }
 }
 
@@ -37,6 +41,8 @@ export function getDeadlineBadgeLabel(color: StatusColor): string {
       return "نزدیک ددلاین";
     case "red":
       return "منقضی شده";
+    default:
+      return "نامشخص";
   }
 }
 
@@ -44,11 +50,7 @@ export function getSubmissionPreview(content: string, maxLength = 50): string {
   if (!content) return "";
   const trimmed = content.trim();
   if (trimmed.length <= maxLength) return trimmed;
-  return trimmed.slice(0, maxLength).trim() + "...";
-}
-
-function isAssignmentExpired(assignment: Assignment): boolean {
-  return isDeadlineExpired(assignment.deadline);
+  return `${trimmed.slice(0, maxLength).trim()}...`;
 }
 
 const CAPACITY_THRESHOLDS = {
@@ -72,6 +74,10 @@ interface AssignmentSubmissionStatus {
   isGraded: boolean;
   isReturned: boolean;
   isExpired: boolean;
+}
+
+function isAssignmentExpired(assignment: Assignment): boolean {
+  return isDeadlineExpired(assignment.deadline);
 }
 
 export function getAssignmentSubmissionStatus(

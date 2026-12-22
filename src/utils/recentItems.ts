@@ -3,7 +3,5 @@ export function getRecentItems<T>(
   count: number,
   getTime: (item: T) => number,
 ): T[] {
-  return [...items]
-    .sort((a, b) => getTime(b) - getTime(a))
-    .slice(0, count);
+  return items.toSorted((a, b) => getTime(b) - getTime(a)).slice(0, count);
 }

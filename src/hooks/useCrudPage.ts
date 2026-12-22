@@ -1,20 +1,20 @@
-﻿import { useCallback, useMemo, useState } from "react";
+﻿import { TOAST_MESSAGES } from "#/configs/constants";
 import { useAsyncData } from "#/hooks/useAsyncData.ts";
 import { useFilter } from "#/hooks/useFilter.ts";
 import { useModalState } from "#/hooks/useModalState.ts";
 import { useToast } from "#/hooks/useToast.ts";
-import { showErrorToast } from "#/hooks/useToastHelpers.ts";
 import type { CrudPageConfig, CrudPageState, ID } from "#/types";
-import { TOAST_MESSAGES } from "#/configs/constants";
+import { showErrorToast } from "#/utils";
+import { useCallback, useMemo, useState } from "react";
+
+//  (دریافت داده، فیلتر، مودال‌های ایجاد/ویرایش/حذف، Toast و رفرش)
 
 export function useCrudPage<
   T extends { id: ID },
   CreatePayload,
   UpdatePayload,
   FilterState extends object,
->(
-  config: CrudPageConfig<T, CreatePayload, UpdatePayload, FilterState>,
-) {
+>(config: CrudPageConfig<T, CreatePayload, UpdatePayload, FilterState>) {
   const {
     service,
     initialFilters,
@@ -27,6 +27,7 @@ export function useCrudPage<
   } = config;
 
   const { addToast } = useToast();
+
   const [filters, setFilters] = useState<FilterState>(initialFilters);
 
   const { data, loading, error, refresh } = useAsyncData<T[]>({
@@ -45,11 +46,15 @@ export function useCrudPage<
   const { kind, target, open, openWithTarget, setTarget, close, isOpen } =
     useModalState<T>();
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleCreate = useCallback(
     async (values: CreatePayload) => {
+      if (isSubmitting) return;
       try {
+        setIsSubmitting(true);
         const result = await service.create(values);
         close();
         if (onCreateSuccess) {
@@ -57,22 +62,24 @@ export function useCrudPage<
         } else {
           addToast(TOAST_MESSAGES.CREATE_SUCCESS, "success");
         }
-
         refresh();
       } catch (err) {
         showErrorToast(
           addToast,
           err instanceof Error ? err.message : TOAST_MESSAGES.CREATE_ERROR,
         );
+      } finally {
+        setIsSubmitting(false);
       }
     },
-    [service, addToast, refresh, close, onCreateSuccess],
+    [isSubmitting, service, addToast, refresh, close, onCreateSuccess],
   );
 
   const handleUpdate = useCallback(
     async (values: UpdatePayload) => {
-      if (!target) return;
+      if (isSubmitting || !target) return;
       try {
+        setIsSubmitting(true);
         const result = await service.update(target.id, values);
         close();
         if (onUpdateSuccess) {
@@ -80,43 +87,40 @@ export function useCrudPage<
         } else {
           addToast(TOAST_MESSAGES.UPDATE_SUCCESS, "success");
         }
-
         refresh();
       } catch (err) {
         showErrorToast(
           addToast,
           err instanceof Error ? err.message : TOAST_MESSAGES.UPDATE_ERROR,
         );
-      }
-    },
-    [service, addToast, refresh, close, target, onUpdateSuccess],
-  );
-
-  const handleDelete = useCallback(
-    async () => {
-      if (!target) return;
-      try {
-        setIsDeleting(true);
-        await service.delete(target.id);
-        close();
-        if (onDeleteSuccess) {
-          onDeleteSuccess(target.id);
-        } else {
-          addToast(TOAST_MESSAGES.DELETE_SUCCESS, "success");
-        }
-
-        refresh();
-      } catch (err) {
-        showErrorToast(
-          addToast,
-          err instanceof Error ? err.message : TOAST_MESSAGES.DELETE_ERROR,
-        );
       } finally {
-        setIsDeleting(false);
+        setIsSubmitting(false);
       }
     },
-    [service, addToast, refresh, close, target, onDeleteSuccess],
+    [isSubmitting, service, addToast, refresh, close, target, onUpdateSuccess],
   );
+
+  const handleDelete = useCallback(async () => {
+    if (!target) return;
+    try {
+      setIsDeleting(true);
+      await service.delete(target.id);
+      close();
+      if (onDeleteSuccess) {
+        onDeleteSuccess(target.id);
+      } else {
+        addToast(TOAST_MESSAGES.DELETE_SUCCESS, "success");
+      }
+      refresh();
+    } catch (err) {
+      showErrorToast(
+        addToast,
+        err instanceof Error ? err.message : TOAST_MESSAGES.DELETE_ERROR,
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  }, [service, addToast, refresh, close, target, onDeleteSuccess]);
 
   const handleOpenCreate = useCallback(() => {
     open("create");
@@ -179,8 +183,19 @@ export function useCrudPage<
     ],
   );
 
-  return {
-    state: {
+  const state = useMemo(
+    () =>
+      ({
+        data,
+        loading,
+        error,
+        filters,
+        filteredData,
+        refresh,
+        setFilters,
+        resetFilters,
+      }) as CrudPageState<T, FilterState>,
+    [
       data,
       loading,
       error,
@@ -189,7 +204,11 @@ export function useCrudPage<
       refresh,
       setFilters,
       resetFilters,
-    } as CrudPageState<T, FilterState>,
+    ],
+  );
+
+  return {
+    state,
     modals,
     actions,
   };

@@ -6,12 +6,13 @@ import { useAuth } from "#/contexts/AuthContext.ts";
 import { useFieldErrors } from "#/hooks/useFieldErrors.ts";
 import { useToast } from "#/hooks/useToast.ts";
 import { useState, type FormEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { validateEmail } from "#/utils";
 
 function LoginPage() {
   const { login, isAuthenticated } = useAuth();
   const { addToast } = useToast();
+  const location = useLocation();
 
   const [formData, setFormData] = useState({ email: "", password: "" });
   const { errors, setErrors, clearError } = useFieldErrors<{
@@ -59,7 +60,16 @@ function LoginPage() {
     await performLogin(formData.email, formData.password);
   };
 
-  if (isAuthenticated) return <Navigate to="/" replace />;
+  if (isAuthenticated) {
+    const from = (location.state as { from?: unknown } | null)?.from;
+    const target =
+      typeof from === "string" &&
+      from.startsWith("/") &&
+      !from.startsWith("//")
+        ? from
+        : "/";
+    return <Navigate to={target} replace />;
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-linear-to-br from-blue-50 to-indigo-100 px-4 py-8">

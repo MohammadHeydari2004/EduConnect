@@ -8,7 +8,6 @@ import { DEFAULT_CLASS_CAPACITY } from "#/configs/constants";
 import { useFieldErrors } from "#/hooks/useFieldErrors.ts";
 import { validateClassForm } from "#/pages/classes/classValidation.ts";
 import { classService } from "#/services/class.ts";
-import { removeStudentsFromClassCascade } from "#/services/cascadeDelete.ts";
 import type {
   ClassFormErrors,
   ClassFormValues,
@@ -42,11 +41,6 @@ export default function ClassForm({
     [users],
   );
 
-  const studentOptions = useMemo(
-    () => students.map((s) => ({ id: s.id, label: s.name, subLabel: s.email })),
-    [students],
-  );
-
   const buildInitialForm = useCallback((): ClassFormValues => ({
     title: initialData?.title || "",
     teacherId: initialData?.teacherId ?? null,
@@ -60,7 +54,27 @@ export default function ClassForm({
   const { errors, setErrors, clearError } = useFieldErrors<ClassFormErrors>();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const studentOptions = useMemo(() => {
+    const options = students.map((s) => ({
+      id: s.id,
+      label: s.name,
+      subLabel: s.email,
+    }));
+    const activeIds = new Set(students.map((s) => s.id));
+    for (const u of users) {
+      if (u.role !== "student" || activeIds.has(u.id)) continue;
+      if (!form.studentIds.includes(u.id)) continue;
+      options.push({
+        id: u.id,
+        label: `${u.name} (غیرفعال)`,
+        subLabel: u.email,
+      });
+    }
+    return options;
+  }, [students, users, form.studentIds]);
+
   const handleSubmit = async () => {
+    if (isSubmitting) return;
     const validationErrors = validateClassForm(form);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
@@ -68,26 +82,6 @@ export default function ClassForm({
     try {
       setIsSubmitting(true);
       if (initialData) {
-        const currentStudentIds = new Set(form.studentIds);
-
-        const removedStudentIds = initialData.studentIds.filter(
-          (id) => !currentStudentIds.has(id),
-        );
-
-        if (removedStudentIds.length > 0) {
-          const report = await removeStudentsFromClassCascade(
-            initialData.id,
-            removedStudentIds,
-          );
-          if (!report.overallSuccess) {
-            onError(
-              report.results.flatMap((r) => r.errors).join("؛ ") ||
-                "حذف وابستگی‌های دانش‌آموزان با خطا مواجه شد.",
-            );
-            return;
-          }
-        }
-
         await classService.update(initialData.id, form);
         onSuccess("کلاس با موفقیت ویرایش شد.");
       } else {
@@ -108,7 +102,7 @@ export default function ClassForm({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void handleSubmit();
+          handleSubmit();
         }}
         className="space-y-4"
       >
@@ -184,7 +178,7 @@ export default function ClassForm({
           rows={3}
         />
 
-        {students.length === 0 ? (
+        {studentOptions.length === 0 ? (
           <div className="rounded-lg border border-dashed border-gray-300 p-4 text-center text-sm text-gray-500">
             دانشجویی در سیستم ثبت نشده است. ابتدا کاربران دانشجو ایجاد کنید.
           </div>
@@ -207,7 +201,7 @@ export default function ClassForm({
           <Button type="button" variant="secondary" onClick={onClose}>
             انصراف
           </Button>
-          <Button type="submit">
+          <Button type="submit" isLoading={isSubmitting}>
             {isSubmitting ? "در حال ذخیره..." : "ذخیره"}
           </Button>
         </div>

@@ -2,13 +2,13 @@ import AuthContext from "#/contexts/AuthContext.ts";
 import { useToast } from "#/hooks/useToast.ts";
 import { loginUser } from "#/services/auth.ts";
 import type { AuthContextType, LoginPayload, User } from "#/types";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
 import {
   clearStoredUser,
   getStorageErrorMessage,
   getStoredUser,
   setStoredUser,
 } from "#/utils";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -18,23 +18,19 @@ function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(() => getStoredUser());
   const { addToast } = useToast();
 
-  const login = useCallback(
-    async (payload: LoginPayload) => {
-      const loggedInUser = await loginUser(payload);
+  const login = useCallback(async (payload: LoginPayload) => {
+    const loggedInUser = await loginUser(payload);
 
-      try {
-        setStoredUser(loggedInUser);
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : getStorageErrorMessage(error);
-        addToast(message, "error");
-        throw new Error(message);
-      }
+    try {
+      setStoredUser(loggedInUser);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : getStorageErrorMessage(error);
+      throw new Error(message, { cause: error });
+    }
 
-      setUser(loggedInUser);
-    },
-    [addToast],
-  );
+    setUser(loggedInUser);
+  }, []);
 
   const logout = useCallback(() => {
     try {
@@ -43,7 +39,6 @@ function AuthProvider({ children }: AuthProviderProps) {
       const message =
         error instanceof Error ? error.message : getStorageErrorMessage(error);
       addToast(message, "error");
-      return;
     }
 
     setUser(null);

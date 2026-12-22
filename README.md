@@ -11,7 +11,7 @@
 
 هدف غایی این پروژه، ارائه یک راهکار نرم‌افزاری چابک برای پوشش نیازهای آموزشی، مدیریت کلاس‌ها، رصد حضور و غیاب، چرخه حیات تکالیف و ارائه داشبوردهای تحلیلی اختصاصی است.
 
-> **نسخه فعلی پروژه `5.0.0`** است. تمرکز این نسخه بر **بازسازی بنیادین معماری فرانت‌اند**، **ماژولارسازی کامل کامپوننت‌ها، هوک‌ها، ثابت‌ها و تایپ‌ها**، **استخراج لایه‌ی سرویس متمرکز با مدیریت خطای ساختاریافته**، **تفکیک نقش‌محور صفحات** و **سخت‌گیری حداکثری در لینت/تایپ‌چک/بیلد** بوده است.
+> **نسخه فعلی پروژه `5.1.5`** است. پس از بازسازی بنیادین معماری در نسخه ۵.۰.۰، تمرکز این نسخه بر **پالایش و یکدست‌سازی معماری** بوده است: نام‌گذاری یکنواخت هوک‌ها با پیشوند `use*`، انتقال مدیریت بسته‌شدن منوها به `MenuCloseContext` و هوک `useMenuClose`، انتزاع `showErrorToast` به لایه utils، حذف لایه زائد `cascadeDelete` (ادغام حذف آبشاری ضروری درون سرویس‌ها)، تفکیک خطای رفرش (`refreshError`) از خطای اولیه در `useAsyncData` و حذف Prettier به سود oxlint. علاوه بر این، سطح دسترسی دانشجو در صفحه جزئیات کلاس تعدیل و باگ ریسپانسیو پنل جلسات رفع شده است.
 
 </div>
 
@@ -28,14 +28,14 @@
 - **مدیریت چرخه حیات کاربران:** ایجاد، ویرایش، تعلیق/فعال‌سازی (Suspend/Activate) و تغییر نقش کاربران توسط مدیر — با جدول ریسپانسیو و منوی اکشن موبایل.
 - **محافظت از آخرین مدیر:** جلوگیری از حذف، تغییر نقش یا غیرفعال‌سازی آخرین کاربر فعال با نقش `admin` (`ensureNotLastAdmin`).
 - **اعتبارسنجی ایمیل یکتا:** جلوگیری از ثبت ایمیل تکراری در سطح سرویس (`ensureEmailIsUnique`).
-- **حذف آبشاری وابسته به کاربر:** حذف خودکار کلاس‌ها، حضور و غیاب، پاسخ‌ها و اطلاعیه‌های متعلق به کاربر + پاک‌سازی دانشجو از فهرست کلاس‌ها و لیست `seenBy` اطلاعیه‌ها هنگام حذف حساب (`cascadeDeleteUserData`).
+- **حذف عادی (بدون آبشاری):** حذف فقط رکورد مربوطه را پاک می‌کند (CRUD ساده) و داده‌های وابسته ممکن است در دیتابیس باقی بمانند.
 - **جداسازی رمز عبور:** تایپ `User` (تمیز، بدون رمز) از `UserWithPassword` جدا شده و تابع `removePassword` قبل از ذخیره، رمز را حذف می‌کند.
 - **اعتبارسنجی ساختار کاربر:** تابع `isValidUser` (در `utils/guards.ts`) برای صحت داده‌های بازیابی‌شده از `localStorage`.
 - **پیشوند ذخیره‌سازی:** کلیدهای LocalStorage با پیشوند پویا از `VITE_STORAGE_PREFIX` (`authStorage`).
 
 ### 🏛 مدیریت آموزشی (Academic Management)
 
-- **مدیریت کلاس‌ها و جلسات:** تعریف دوره‌ها، تخصیص ظرفیت، انتصاب استاد، انتخاب دانشجویان با `SearchableMultiSelect` و زمان‌بندی جلسات آموزشی.
+- **مدیریت کلاس‌ها و جلسات:** تعریف دوره‌ها، تخصیص ظرفیت، انتصاب استاد، انتخاب دانشجویان با `SearchableMultiSelect` و زمان‌بندی جلسات آموزشی — حذف هر جلسه، سوابق حضور و غیاب آن را نیز به‌صورت خودکار پاک می‌کند.
 - **صفحه «کلاس‌های من» برای دانشجو:** `StudentClassesPage` نمایش کلاس‌های ثبت‌نام‌شده با نشانگر رنگی ظرفیت و وضعیت.
 - **صفحه جزئیات کلاس (نقش‌محور):** `ClassDetailsPage` با پنل دانشجویان (`ClassStudentsPanel`) و پنل جلسات (`ClassSessionsPanel`)، و مسیر جدا برای تکالیف هر کلاس.
 - **انتخاب دانشجویان پیشرفته:** کامپوننت `SearchableMultiSelect` با جستجو، انتخاب گروهی، انتخاب نتایج فیلترشده، چیپ (Chip)، **ناوبری کامل با کیبورد** (فلش‌ها، Home/End، Enter/Space، Escape) و **تفکیک به زیرکامپوننت‌ها** (`MultiSelectTrigger`, `MultiSelectDropdown`, `MultiSelectOption`, `MultiSelectActions`, `MultiSelectEmpty`).
@@ -45,7 +45,6 @@
 - **نشانگر ددلاین هوشمند:** `DeadlineBadge` با رنگ‌های سبز/زرد/قرمز بر اساس فاصله تا ددلاین (`getDeadlineColor`).
 - **مدیریت پاسخ‌ها و نمره‌دهی:** `SubmissionsPage` + `StudentGradeCard` با ثبت نمره، بازخورد، «بازگشت برای اصلاح» (Returned) و ثبت خودکار نمره‌ی ۰ برای ارسال‌نشده‌ها.
 - **حالت نمایش پس از ددلاین:** مشاهده و کپی پاسخ ارسالی بدون امکان ویرایش؛ و پاسخ‌های برگشتی قابل ویرایش مجدد (`SubmissionForm`).
-- **حذف آبشاری (Cascade Delete):** سرویس متمرکز `cascadeDelete.ts` با تابع جنریک `cascadeProcess` برای پاک‌سازی وابستگی‌های کلاس/کاربر/جلسه (`removeStudentsFromClassCascade`, `cascadeDeleteUserData`).
 
 ### 📢 سیستم اطلاعیه‌ها (Announcements)
 
@@ -61,7 +60,7 @@
 - **داشبورد مدیر:** نظارت بر آمار کلان سامانه، توزیع نقش‌ها (نمودار دایره‌ای) و آخرین کلاس‌های ثبت‌شده.
 - **داشبورد استاد:** رصد تکالیف نیازمند تصحیح (نمودار میله‌ای با حالت موبایلِ کارت‌محور)، وضعیت تصحیح به تفکیک کلاس و جلسات اخیر.
 - **داشبورد دانشجو:** نمایش درصد حضور (نمودار دایره‌ای)، تکالیف نزدیک ددلاین و اطلاعیه‌های مرتبط.
-- **تفکیک داده داشبورد:** محاسبه داده به `hooks/dashboardData.ts` (هوک‌های `useTeacherDashboardData`, `useStudentDashboardData`) و `hooks/dashboardStats.ts` (`useGradingStats`, `useRecentSessions`, `useChartSummary`) منتقل شده است.
+- **تفکیک داده داشبورد:** محاسبه داده در `hooks/useDashboardData.ts` (هوک‌های `useTeacherDashboardData`, `useStudentDashboardData`) و آمار/نمودار در `hooks/useDashboardStats.ts` (`useGradingStats`, `useRecentSessions`, `useChartSummary`) قرار دارد.
 - **کامپوننت‌های نمودار قابل اشتراک:** `ChartTooltip`, `ChartLegend`, `PieChartCard` با تایپ مشترک `ChartPayloadEntry` + پالت رنگی متمرکز `CHART_COLORS`.
 - **واکشی نقش‌محور:** `DashboardContainer` با `useAsyncData` فقط داده‌های مورد نیاز هر نقش را واکشی می‌کند (جلوگیری از Over-fetching).
 
@@ -69,13 +68,13 @@
 
 - **طراحی کاملاً ریسپانسیو:** پشتیبانی از موبایل، تبلت و دسکتاپ با هوک `useMediaQuery`/`useIsMobile`.
 - **کارت‌های موبایل:** نمایش داده‌ها به‌صورت کارت در صفحات کوچک به‌جای جدول (با `renderMobileCard`/`renderMobileActions` در `Table`).
-- **منوی اکشن هوشمند:** `ActionsMenu` و `MenuItem` با رندر `createPortal`، موقعیت‌یابی خودکار و مدیریت بسته‌شدن (`menuClose`).
+- **منوی اکشن هوشمند:** `ActionsMenu` و `MenuItem` با رندر `createPortal`، موقعیت‌یابی خودکار و مدیریت بسته‌شدن از طریق `MenuCloseContext` + هوک `useMenuClose`.
 - **سیستم نوتیفیکیشن (Toast):** `ToastContext` + `ToastProvider` با سقف `MAX_TOASTS = 5`، خودحذفی پس از ۴ ثانیه، توقف روی hover و نمایش جزئیات خطا.
 - **مدال‌های بهینه:** بستن با Escape، کلیک خارج، قفل اسکرول، رندر با `createPortal` و **Focus Trap کامل** (`Tab`/`Shift+Tab`).
 - **مدیریت خطای پیشرفته:** `react-error-boundary` با `ErrorBoundaryWrapper`/`RouterErrorBoundary` (reset بر اساس مسیر) + صفحات خطای `ErrorPage`/`NotFoundPage`/`UnauthorizedPage`.
 - **اسکرول به بالا و فوکوس:** بازنشانی اسکرول و مدیریت فوکوس در تغییر مسیر (`MainLayout`).
 - **لینک پرش به محتوا:** دسترسی‌پذیری بهتر با «پرش به محتوای اصلی».
-- **آیکون‌های متمرکز:** ۳۱ آیکون SVG در پوشه‌ی `components/common/icons/` (هر آیکون یک فایل مجزا با بشکه‌ی `index.ts`).
+- **آیکون‌های متمرکز:** ۳۰ آیکون SVG در پوشه‌ی `components/common/icons/` (هر آیکون یک فایل مجزا با بشکه‌ی `index.ts`).
 - **فونت فارسی وزیرمتن:** پشتیبانی کامل از فارسی و RTL (پیکربندی با `@theme` در `index.css` برای Tailwind v4).
 - **فرم‌های هوشمند:** اعتبارسنجی با `react-hook-form` (UserForm) و الگوی `useFieldErrors` برای سایر فرم‌ها + `validateTitle`، `validation.ts`، `validators.ts` ماژولار.
 - **نشانگر ظرفیت رنگی:** `ClassCapacityBadge` بر اساس آستانه‌های `CAPACITY_THRESHOLDS` (در `utils/tableHelpers.ts`).
@@ -86,8 +85,8 @@
 - **عدم ذخیره رمز عبور:** حذف `password` از شیء کاربر (با `removePassword`) قبل از ذخیره در `localStorage`.
 - **مدیریت خطای شبکه:** کلاس ساختاریافته `ApiError` با `userMessage`, `status`, `code`, `url`, `serverData` + Type Guard `isApiError` در `services/api/axiosInstance.ts`.
 - **پیام‌های اختصاصی خطا:** برای تایم‌اوت، عدم دسترسی به سرور، خطای سرور و کدهای HTTP (با جدول `HTTP_STATUS_MESSAGES`).
-- **اینترسپتورهای Axios:** مدیریت یکپارچه خطاها؛ تایم‌اوت از `API_REQUEST_TIMEOUT_MS` و لغو درخواست‌ها با `AbortSignal` در `useAsyncData`.
-- **API پایه یکپارچه:** `baseApi` با `getAll`, `getById`, `create`, `update` (DeepPartial), `delete`, `nullifyDependents`, `deleteDependents`.
+- **اینترسپتورهای Axios:** مدیریت یکپارچه خطاها؛ تایم‌اوت از `API_REQUEST_TIMEOUT_MS` و لغو درخواست‌ها با `AbortSignal` در `useAsyncData` که خطای رفرش (`refreshError`) را از خطای بارگذاری اولیه جدا نگه می‌دارد تا داده‌های فعلی حفظ شوند.
+- **API پایه یکپارچه:** `baseApi` با `getAll`, `getById`, `create`, `update` (DeepPartial), `delete` و پاک‌سازی خودکار فیلدهای `undefined` پیش از ارسال.
 - **اعتبارسنجی ورود:** بررسی نقش، وضعیت فعال و پیام «ایمیل یا رمز عبور نادرست» در `auth.ts` + `normalizeEmail`.
 - **دسترس‌پذیری (A11y):** استفاده از `sr-only`, `aria-label`, `aria-expanded`, `role`, `aria-live`, `inert` در سراسر کامپوننت‌ها.
 
@@ -109,7 +108,7 @@
 | **مصورسازی داده**    | Recharts (با تولتیپ/لیجند/کارت قابل اشتراک)  | 3.10           |
 | **مدیریت خطا**       | react-error-boundary                        | 6.1            |
 | **سرور شبیه‌ساز**    | JSON Server (Mock REST API)                 | 1.0            |
-| **کیفیت کد**         | oxlint (سخت‌گیرانه), Prettier, TypeScript Strict, Husky | —              |
+| **کیفیت کد**         | oxlint (سخت‌گیرانه با `--deny-warnings`), TypeScript Strict, Husky | —     |
 | **بیلد و عملکرد**    | oxc minify, lightningcss, chunk splitting   | —              |
 | **متغیرهای محیطی**   | `.env` با `VITE_API_BASE_URL` و `VITE_STORAGE_PREFIX` | —              |
 
@@ -137,7 +136,7 @@ src/
 │   │   ├── EmptyState.tsx              # حالت خالی با آیکون و اکشن
 │   │   ├── ErrorBoundaryWrapper.tsx    # مدیریت خطا با react-error-boundary
 │   │   ├── Header.tsx                  # هدر با منو، نشان نقش و خروج
-│   │   ├── icons/                      # ★ ۳۱ آیکون SVG (هر آیکون فایل مجزا + index.ts)
+│   │   ├── icons/                      # ★ ۳۰ آیکون SVG (هر آیکون فایل مجزا + index.ts)
 │   │   ├── Loading.tsx                 # اسپینر سراسری
 │   │   ├── RouterErrorBoundary.tsx     # مرز خطا بر اساس مسیر
 │   │   └── Sidebar.tsx                 # منوی کشویی/سایدبار با فیلتر نقش‌محور
@@ -163,18 +162,19 @@ src/
 ├── contexts/
 │   ├── AuthContext.ts       # کانتکست احراز هویت + هوک useAuth
 │   ├── AuthProvider.tsx     # فراهم‌کننده احراز هویت (Readonly + بازیابی با isValidUser)
+│   ├── MenuCloseContext.ts  # کانتکست مشترک بستن منوهای باز (ActionsMenu)
 │   ├── ToastContext.ts      # کانتکست نوتیفیکیشن (تایپ‌ها و هوک)
 │   └── ToastProvider.tsx    # فراهم‌کننده نوتیفیکیشن با سقف MAX_TOASTS
-├── hooks/                   # ★ هوک‌های اختصاصی و قابل استفاده مجدد (۲۲ فایل)
-│   ├── useAsyncData.ts      # واکشی داده با loading/error/refresh و AbortSignal
+├── hooks/                   # ★ هوک‌های اختصاصی و قابل استفاده مجدد (۲۱ فایل)
+│   ├── useAsyncData.ts      # واکشی داده با loading/error/refreshError/refresh و AbortSignal
 │   ├── useCrudPage.ts       # CRUD/pageState/asyncData متمرکز برای صفحات لیست/فرم
 │   ├── useFilter.ts         # فیلترسازی + کارخانه‌های createStringContainsFilter/exactMatch/dateStatus
 │   ├── useModalState.ts / useFieldErrors.ts / useMapById.ts / useMediaQuery.ts
-│   ├── useClickOutside.ts / useLockBodyScroll.ts / usePortalPosition.ts / menuClose.ts
-│   ├── dashboardData.ts / dashboardStats.ts
+│   ├── useClickOutside.ts / useLockBodyScroll.ts / usePortalPosition.ts / useMenuClose.ts
+│   ├── useDashboardData.ts / useDashboardStats.ts
 │   ├── useAnnouncementPermissions.ts / useAnnouncementsPage.ts / useAttendancePage.ts
 │   ├── useAssignmentLookups.ts / useClassesPage.ts / useSubmissionsPage.ts
-│   ├── useTeacherAssignmentsPage.ts / useToast.ts / useToastHelpers.ts
+│   └── useTeacherAssignmentsPage.ts / useToast.ts
 ├── layouts/
 │   └── MainLayout.tsx       # لایوت اصلی (هدر + سایدبار + اسکرول/فوکوس/لینک پرش)
 ├── pages/
@@ -194,22 +194,21 @@ src/
 ├── services/
 │   ├── api/
 │   │   ├── axiosInstance.ts # ★ با ApiError + isApiError + HTTP_STATUS_MESSAGES
-│   │   └── baseApi.ts       # API پایه با DeepPartial + nullify/deleteDependents
+│   │   └── baseApi.ts       # API پایه با DeepPartial
 │   ├── announcement.ts / assignment.ts / attendance.ts / auth.ts
-│   ├── cascadeDelete.ts     # حذف آبشاری یکپارچه (جنریک cascadeProcess)
-│   ├── class.ts / session.ts / submission.ts / user.ts
+│   └── class.ts / session.ts / submission.ts / user.ts
 ├── types/                   # تعریف تایپ‌های TypeScript
 │   ├── index.ts             # ★ بشکه‌ای (Barrel) خروجی یکپارچه همه تایپ‌ها
 │   ├── common.ts / user.ts / class.ts / session.ts / attendance.ts
 │   ├── announcement.ts / assignment.ts / submission.ts / dashboard.ts
-│   ├── error.ts / hooks.ts / select.ts / cascade.ts / auth.ts
-├── utils/                   # توابع کمکی و قابل استفاده مجدد (۲۱ فایل)
+│   └── hooks.ts / select.ts / auth.ts
+├── utils/                   # توابع کمکی و قابل استفاده مجدد (۲۲ فایل)
 │   ├── index.ts             # ★ بشکه‌ی متمرکز صادرات توابع
 │   ├── formatDate.ts / deadline.ts / email.ts / gradingStats.ts / recentItems.ts
 │   ├── announcementPayload.ts / announcementVisibility.ts / authStorage.ts
 │   ├── chart.ts / class.ts / guards.ts / hasActiveFilters.ts / nameHelpers.ts
-│   ├── roleUtils.ts / selectValue.ts / tableHelpers.ts / userLabels.ts
-│   ├── userSanitization.ts / validateTitle.ts / validation.ts
+│   ├── roleUtils.ts / selectValue.ts / showErrorToast.ts / tableHelpers.ts
+│   └── userLabels.ts / userSanitization.ts / validateTitle.ts / validation.ts
 ├── index.css                # استایل سراسری + فونت وزیرمتن با @theme (Tailwind v4)
 ├── main.tsx                 # نقطه ورود (BrowserRouter + ToastProvider + RouterErrorBoundary + AuthProvider + AppRoutes)
 └── vite-env.d.ts            # تایپ‌های متغیرهای محیطی
@@ -229,7 +228,7 @@ src/
 
 ```bash
 git clone https://github.com/MohammadHeydari2004/EduConnect.git
-cd educonnect
+cd EduConnect
 npm install
 ```
 
@@ -310,16 +309,16 @@ npm run build
 
 </div>
 
-| نقش کاربری             | ایمیل (Email)      | رمز عبور (Password) |
-| :--------------------- | :----------------- | :------------------ |
-| **مدیر سیستم (Admin)** | `admin@edu.com`    | `123456`            |
-| **استاد (Teacher)**    | `teacher1@edu.com` | `123456`            |
-| **استاد (Teacher)**    | `teacher3@edu.com` | `123456`            |
-| **دانشجو (Student)**   | `student1@edu.com` | `123456`            |
+| نقش کاربری             | ایمیل (Email)          | رمز عبور (Password) |
+| :--------------------- | :--------------------- | :------------------ |
+| **مدیر سیستم (Admin)** | `admin@edu.com`        | `123456`            |
+| **استاد (Teacher)**    | `teacher1@edu.com`     | `123456`            |
+| **دانشجو (Student)**   | `student1@edu.com`     | `123456`            |
+| **دانشجو (Student)**   | `student4@edu.com`     | `123456`            |
 
 <div dir="rtl">
 
-> سایر حساب‌های تستی در فایل `db.json` قابل مشاهده هستند.
+> علاوه بر حساب‌های اصلی بالا، چند حساب تستی (استاد/دانشجو/ادمین با ایمیل‌های `mh419421*`) نیز در فایل `db.json` Seed شده‌اند تا سناریوهای مختلف را تست کنید.
 
 </div>
 
@@ -329,6 +328,20 @@ npm run build
 
 ## 📈 پیشرفت‌ها و بهبودهای اعمال‌شده
 
+### 🧩 نسخه ۵.۱.x — پالایش معماری، یکدست‌سازی و رفع نقص‌ها
+
+| مورد                       | نسخه ۵.۰.۰                                                    | نسخه ۵.۱.۵                                                                  |
+| :------------------------- | :------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| نام‌گذاری هوک‌ها            | `dashboardData.ts`, `dashboardStats.ts`, `menuClose.ts`         | ✅ یکدست‌سازی با پیشوند `use*`: `useDashboardData.ts`, `useDashboardStats.ts`, `useMenuClose.ts` |
+| مدیریت بسته‌شدن منوها      | تابع/هوک محلی `menuClose`                                       | ✅ کانتکست اختصاصی `MenuCloseContext` + هوک `useMenuClose`                    |
+| نمایش خطای عملیات          | `useToastHelpers.ts` در پوشه hooks                              | ✅ انتزاع به `utils/showErrorToast.ts` (جداسازی UI از لایه هوک)               |
+| حذف آبشاری                 | سرویس مستقل `cascadeDelete.ts` + تایپ‌های `cascade.ts`           | ✅ حذف لایه زائد؛ تنها حذف ضروری (سوابق حضور هنگام حذف جلسه) درون `sessionService` ادغام شد |
+| تایپ‌ها                    | شامل `error.ts` و `cascade.ts`                                  | ✅ حذف فایل‌های زائد (خطاها در لایه سرویس با `ApiError` مدیریت می‌شوند)       |
+| خطای رفرش                  | خطای رفرش، خطای اولیه را بازنویسی می‌کرد                        | ✅ فیلد مجزای `refreshError` در `useAsyncData` (حفظ داده‌های فعلی هنگام خطای رفرش) |
+| وابستگی‌ها                 | `react-is` و `prettier` به‌عنوان وابستگی مستقیم                  | ✅ حذف هر دو (نیازمندی `react-is` به‌صورت transitive از recharts تأمین می‌شود) |
+| اسکریپت‌ها                 | `dev`/`preview` با فلگ `--host`                                 | ✅ حذف `--host` (هاست در `vite.config.ts` روی `localhost` تنظیم است)           |
+| دسترسی دانشجو              | سطح دسترسی یکسان در جزئیات کلاس                                | ✅ تعدیل سطح دسترسی دانشجو در `ClassDetailsPage` + رفع باگ ریسپانسیو پنل جلسات |
+
 ### 🏗 نسخه ۵.۰.۰ — بازسازی بنیادین معماری و ماژولارسازی کامل
 
 | مورد                          | نسخه 3.9.7                                              | نسخه 5.0.0                                                                      |
@@ -336,11 +349,10 @@ npm run build
 | ساختار کامپوننت‌ها            | آیکون‌ها در یک فایل `icons.tsx`                         | ✅ آیکون‌ها در پوشه `icons/` (فایل مجزا + بشکه `index.ts`)، تفکیک کامل `common/` و `ui/` |
 | کانتکست Toast                 | یک فایل `ToastContext.tsx`                              | ✅ تفکیک `ToastContext.ts` (تایپ‌ها) + `ToastProvider.tsx` (منطق)               |
 | فرم‌ها                        | مدیریت خطا به‌صورت دستی در هر فرم                       | ✅ هوک `useFieldErrors` برای مدیریت خطای فیلدها + `react-hook-form` در UserForm |
-| داده داشبورد                  | هوک‌های پراکنده در `dashboardData.ts`                   | ✅ تفکیک `dashboardData.ts` (داده) و `dashboardStats.ts` (آمار/نمودار)          |
+| داده داشبورد                  | هوک‌های پراکنده در `dashboardData.ts`                   | ✅ تفکیک `useDashboardData.ts` (داده) و `useDashboardStats.ts` (آمار/نمودار)  |
 | تایپ‌ها                       | تایپ‌های پراکنده                                       | ✅ بشکه‌ی `types/index.ts` + تایپ‌های `error.ts`, `hooks.ts`, `select.ts`       |
 | ثابت‌ها                       | ثابت‌های پراکنده                                       | ✅ ماژولارسازی کامل (۱۳ فایل در `configs/constants`) + بشکه‌ی `index.ts`        |
 | سرویس شبکه                   | خطا به‌صورت دستی                                       | ✅ `ApiError` + `isApiError` + `HTTP_STATUS_MESSAGES` در `axiosInstance`        |
-| حذف آبشاری                   | توابع تکراری                                           | ✅ `cascadeProcess` جنریک + `removeStudentsFromClassCascade` + `cascadeDeleteUserData` |
 | Lookup تکالیف                | `useAssignmentsPageData` تکراری                        | ✅ هوک واحد `useAssignmentLookups` (کاربران/ارسال‌ها/کلاس‌ها + آمار تصحیح)      |
 | Lazy Loading                 | بارگذاری کامل                                          | ✅ مسیرها با `lazy()` + `Suspense` در `AppRoutes`                              |
 | بیلد و کیفیت کد              | esbuild minify                                         | ✅ **oxc minify** + **lightningcss** + chunk splitting + `--deny-warnings`     |
@@ -378,8 +390,8 @@ npm run build
 | :-: | :---------------------------------- | :-----: | :-------------------------------------------------------------------------------------------------------- |
 |  ۱  | پایه فنی و اسکلت پروژه              | ✅ تکمیل | React + TS + Vite + Tailwind، لایه سرویس `baseApi`، کامپوننت‌های پایه، تایپ‌های کامل، `db.json`          |
 |  ۲  | احراز هویت، نقش‌ها و کنترل دسترسی   | ✅ تکمیل | `AuthProvider`, `LoginPage`, `ProtectedRoute`, `RoleGuard`, ذخیره نشست بدون رمز، `isValidUser`            |
-|  ۳  | مدیریت کاربران                      | ✅ تکمیل | CRUD کاربر، فیلتر/جستجو، جزئیات، محافظت از آخرین مدیر، حذف آبشاری، ایمیل یکتا                          |
-|  ۴  | کلاس‌ها و جلسات                     | ✅ تکمیل | CRUD کلاس، `SearchableMultiSelect`، جلسات، حذف آبشاری، فعال/غیرفعال‌سازی، جزئیات کلاس                  |
+|  ۳  | مدیریت کاربران                      | ✅ تکمیل | CRUD کاربر، فیلتر/جستجو، جزئیات، محافظت از آخرین مدیر، ایمیل یکتا                                       |
+|  ۴  | کلاس‌ها و جلسات                     | ✅ تکمیل | CRUD کلاس، `SearchableMultiSelect`، جلسات، حذف آبشاریِ سوابق حضور با حذف جلسه، فعال/غیرفعال‌سازی، جزئیات کلاس |
 |  ۵  | حضور و غیاب (نقش‌محور)              | ✅ تکمیل | ارکستراتور + ۳ نمای نقش، عملیات گروهی، آمار/درصد، گزارش فقط‌مطالعه‌ی مدیر                               |
 |  ۶  | اطلاعیه‌ها                          | ✅ تکمیل | کارت/مدال، مخاطب‌گذاری کلاس/نقش، وضعیت مشاهده، مجوزهای نقش، `isAnnouncementVisibleTo`                  |
 |  ۷  | تکالیف و ارزیابی                    | ✅ تکمیل | فرم با ددلاین، ارسال/ویرایش پاسخ، نمره‌دهی ۰ تا ۲۰، بازخورد، برگشت برای اصلاح، نمره‌ی خودکار ۰          |
@@ -388,20 +400,21 @@ npm run build
 | ۱۰  | تست، رفع باگ و آماده‌سازی ارائه     | ✅ تکمیل | `db.json` نهایی با داده‌های دمو و سناریوهای تست                                                          |
 | ۱۱  | ★ کلاس‌های منِ دانشجو               | ✅ تکمیل | `StudentClassesPage` + نشان ظرفیت رنگی + مسیر `my-classes` و `classes/:id`                               |
 | ۱۲  | ★ معماری ماژولار هوک‌ها و ثابت‌ها   | ✅ تکمیل | ماژولارسازی `constants`, هوک‌های `use*Page`, `useFilter`, `useCrudPage`, تفکیک نقش‌محور تکالیف            |
-| ۱۳  | ★ بازسازی بنیادین معماری (۵.۰.۰)    | ✅ تکمیل | ماژولارسازی کامپوننت‌ها/آیکون‌ها/تایپ‌ها، `ApiError`, `cascadeDelete`، `useAssignmentLookups`, Lazy Loading |
+| ۱۳  | ★ بازسازی بنیادین معماری (۵.۰.۰)    | ✅ تکمیل | ماژولارسازی کامپوننت‌ها/آیکون‌ها/تایپ‌ها، `ApiError`، `useAssignmentLookups`, Lazy Loading |
+| ۱۴  | ★ پالایش معماری و رفع نقص‌ها (۵.۱.x) | ✅ تکمیل | یکدست‌سازی نام هوک‌ها (`use*`)، `MenuCloseContext`/`useMenuClose`، `showErrorToast` در utils، حذف `cascadeDelete` و تایپ‌های زائد، `refreshError` در `useAsyncData`، تعدیل دسترسی دانشجو در جزئیات کلاس |
 
 ### 🔸 فازهای توسعه‌ای — در انتظار اجرا
 
 | فاز | عنوان                          | وضعیت | اولویت | توضیحات                                                                     |
 | :-: | :----------------------------- | :---: | :----: | :-------------------------------------------------------------------------- |
-| ۱۴  | مرکز اعلان‌ها (Notification)   | ⏳    | بالا   | اعلان‌های خوانده‌نشده، `mark as read`, هشدار ددلاین نزدیک                   |
-| ۱۵  | وضعیت‌ها و آرشیو               | ⚠️    | بالا   | سیستم کامل `Draft/Published/Archived` و آرشیو اطلاعیه/تکلیف                  |
-| ۱۶  | تقویم آموزشی و یادآورها        | ⚠️    | متوسط | نمایش بصری جلسات و ددلاین‌ها روی تقویم                                      |
-| ۱۷  | اتاق گفتگوی آموزشی (Discussion)| ⏳    | متوسط | چت کلاسی، ارسال پیام، `seen/unseen`                                         |
-| ۱۸  | تکمیل ثبت‌نام در کلاس          | ⏳    | متوسط | منطق واقعی ثبت‌نام/ورود دانشجو به کلاس                                      |
-| ۱۹  | پروفایل پیشرفته و Activity Log | ⚠️    | متوسط | آواتار، تاریخچه فعالیت‌ها و اطلاعات تکمیلی                                   |
-| ۲۰  | سیستم آزمون‌ساز آنلاین          | ⏳    | پایین  | ساخت آزمون، سوالات تستی/تشریحی، تصحیح و نمره‌دهی                            |
-| ۲۱  | بهبودهای رزومه‌ای نهایی         | ⏳    | پایین  | حالت تاریک، جستجوی سراسری، شخصی‌سازی ویجت‌ها                                |
+| ۱۵  | مرکز اعلان‌ها (Notification)   | ⏳    | بالا   | اعلان‌های خوانده‌نشده، `mark as read`, هشدار ددلاین نزدیک                   |
+| ۱۶  | وضعیت‌ها و آرشیو               | ⚠️    | بالا   | سیستم کامل `Draft/Published/Archived` و آرشیو اطلاعیه/تکلیف                  |
+| ۱۷  | تقویم آموزشی و یادآورها        | ⚠️    | متوسط | نمایش بصری جلسات و ددلاین‌ها روی تقویم                                      |
+| ۱۸  | اتاق گفتگوی آموزشی (Discussion)| ⏳    | متوسط | چت کلاسی، ارسال پیام، `seen/unseen`                                         |
+| ۱۹  | تکمیل ثبت‌نام در کلاس          | ⏳    | متوسط | منطق واقعی ثبت‌نام/ورود دانشجو به کلاس                                      |
+| ۲۰  | پروفایل پیشرفته و Activity Log | ⚠️    | متوسط | آواتار، تاریخچه فعالیت‌ها و اطلاعات تکمیلی                                   |
+| ۲۱  | سیستم آزمون‌ساز آنلاین          | ⏳    | پایین  | ساخت آزمون، سوالات تستی/تشریحی، تصحیح و نمره‌دهی                            |
+| ۲۲  | بهبودهای رزومه‌ای نهایی         | ⏳    | پایین  | حالت تاریک، جستجوی سراسری، شخصی‌سازی ویجت‌ها                                |
 
 ---
 
@@ -417,6 +430,6 @@ npm run build
 
 _طراحی، معماری و پیاده‌سازی شده با ❤️ | مبتنی بر اکوسیستم React و TypeScript_
 
-**نسخه: 5.0.0** | **لایسنس: MIT** | **آخرین به‌روزرسانی: آذر ۱۴۰۵**
+**نسخه: 5.1.5** | **لایسنس: MIT** | **آخرین به‌روزرسانی: دی ۱۴۰۵**
 
 </div>

@@ -14,6 +14,7 @@ export default function AttendancePage() {
     isStudent,
     loading,
     error,
+    refresh,
     selectedClassId,
     selectedSessionId,
     availableClasses,
@@ -38,7 +39,7 @@ export default function AttendancePage() {
   if (!currentUser) return null;
 
   if (loading) return <Loading />;
-  if (error) return <ErrorAlert message={error} />;
+  if (error) return <ErrorAlert message={error} onRetry={refresh} />;
 
   return (
     <div className="space-y-4 sm:space-y-6">

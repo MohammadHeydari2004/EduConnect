@@ -1,12 +1,15 @@
-import { baseApi } from "#/services/api/baseApi.ts";
 import { API_ENDPOINTS } from "#/configs/constants";
+import { baseApi } from "#/services/api/baseApi.ts";
 import type { Announcement, AnnouncementPayload, ID } from "#/types";
 
 const endpoint = API_ENDPOINTS.ANNOUNCEMENTS;
 
 export const announcementService = {
-  getAll: (params?: Record<string, string | number | boolean>, signal?: AbortSignal) =>
-    baseApi.getAll<Announcement>(endpoint, params, signal),
+  getAll: (
+    params?: Record<string, string | number | boolean>,
+    signal?: AbortSignal,
+  ) => baseApi.getAll<Announcement>(endpoint, params, signal),
+
   getById: (id: ID) => baseApi.getById<Announcement>(endpoint, id),
 
   create: (data: AnnouncementPayload) =>
@@ -30,12 +33,16 @@ export const announcementService = {
     if (!seenBy.some((uid) => uid === userId)) {
       await baseApi.update<Announcement>(endpoint, id, {
         seenBy: [...seenBy, userId],
+        updatedAt: new Date().toISOString(),
       });
     }
   },
 
   resetSeenBy: (id: ID) =>
-    baseApi.update<Announcement>(endpoint, id, { seenBy: [] }),
+    baseApi.update<Announcement>(endpoint, id, {
+      seenBy: [],
+      updatedAt: new Date().toISOString(),
+    }),
 
   isSeenBy: (announcement: Announcement, userId: ID) =>
     (announcement.seenBy ?? []).some((uid) => uid === userId),

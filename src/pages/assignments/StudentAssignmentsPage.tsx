@@ -78,11 +78,11 @@ export default function StudentAssignmentsPage() {
 
   const submissionMap = useMemo(() => {
     const map = new Map<ID, Submission>();
-    submissions.forEach((s: Submission) => {
+    for (const s of submissions) {
       if (s.studentId === currentUser?.id) {
         map.set(s.assignmentId, s);
       }
-    });
+    }
     return map;
   }, [submissions, currentUser?.id]);
 
@@ -96,7 +96,7 @@ export default function StudentAssignmentsPage() {
     [userMap],
   );
   const getClassName = useCallback(
-    (classId: ID) => getClassNameFromMap(classMap, classId),
+    (id: ID) => getClassNameFromMap(classMap, id),
     [classMap],
   );
 

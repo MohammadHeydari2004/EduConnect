@@ -15,7 +15,10 @@ export function defaultChartLabel(entry: ChartPayloadEntry): string {
   );
 }
 
-export function getChartEntryKey(entry: ChartPayloadEntry, index: number): string {
+export function getChartEntryKey(
+  entry: ChartPayloadEntry,
+  index: number,
+): string {
   const raw =
     entry.name ??
     entry.dataKey ??
@@ -25,7 +28,10 @@ export function getChartEntryKey(entry: ChartPayloadEntry, index: number): strin
   return key ? `${key}-${index}` : `${index}`;
 }
 
-export function getChartEntryColor(entry: ChartPayloadEntry, fallback: string): string {
+export function getChartEntryColor(
+  entry: ChartPayloadEntry,
+  fallback: string,
+): string {
   return entry.color ?? fallback;
 }
 

@@ -1,4 +1,5 @@
-﻿import { useAuth } from "#/contexts/AuthContext.ts";
+﻿import { TOAST_MESSAGES } from "#/configs/constants";
+import { useAuth } from "#/contexts/AuthContext.ts";
 import { useAsyncData } from "#/hooks/useAsyncData.ts";
 import { useCrudPage } from "#/hooks/useCrudPage.ts";
 import {
@@ -9,10 +10,14 @@ import { useModalState } from "#/hooks/useModalState.ts";
 import { useToast } from "#/hooks/useToast.ts";
 import { classService } from "#/services/class.ts";
 import { userService } from "#/services/user.ts";
-import type { ClassFiltersValues, ClassFormValues, ClassItem, ClassStatus, User } from "#/types";
-import { TOAST_MESSAGES } from "#/configs/constants";
-import { isAdmin, isTeacher } from "#/utils";
-import { showErrorToast } from "#/hooks/useToastHelpers.ts";
+import type {
+  ClassFiltersValues,
+  ClassFormValues,
+  ClassItem,
+  ClassStatus,
+  User,
+} from "#/types";
+import { isAdmin, isTeacher, showErrorToast } from "#/utils";
 import { useCallback, useMemo, useState } from "react";
 
 const initialFilters: ClassFiltersValues = {
@@ -23,27 +28,23 @@ const initialFilters: ClassFiltersValues = {
 
 export function useClassesPage() {
   const { user: currentUser } = useAuth();
-
+  const { addToast } = useToast();
   const isAdminUser = isAdmin(currentUser);
   const isTeacherUser = isTeacher(currentUser);
-
-  const { addToast } = useToast();
-
   const {
     data: users,
+    loading: usersLoading,
     error: usersError,
   } = useAsyncData<User[]>({
     fetcher: (signal) => userService.getAll(undefined, signal),
     deps: [],
     fallbackError: TOAST_MESSAGES.FETCH_ERROR,
   });
-
   const teachers = useMemo(
     () =>
       users?.filter((u) => u.role === "teacher" && u.status === "active") ?? [],
     [users],
   );
-
   const crud = useCrudPage<
     ClassItem,
     ClassFormValues,
@@ -78,11 +79,9 @@ export function useClassesPage() {
       addToast(TOAST_MESSAGES.CLASS_DELETE_SUCCESS, "success");
     },
   });
-
   const [isStatusChanging, setIsStatusChanging] = useState(false);
-
   const statusModal = useModalState<ClassItem>();
-
+  
   const confirmStatusChange = useCallback(async () => {
     const target = statusModal.target;
     if (!target) return;
@@ -104,13 +103,13 @@ export function useClassesPage() {
     } finally {
       setIsStatusChanging(false);
     }
-  }, [statusModal.target, statusModal.close, crud.state.refresh, addToast]);
+  }, [statusModal, crud.state, addToast]);
 
   const handleOpenStatus = useCallback(
     (cls: ClassItem) => {
       statusModal.openWithTarget("status", cls);
     },
-    [statusModal.openWithTarget],
+    [statusModal],
   );
 
   return {
@@ -118,8 +117,10 @@ export function useClassesPage() {
     isAdmin: isAdminUser,
     teachers,
     users,
+    usersLoading,
     loading: crud.state.loading,
-    error: crud.state.error || usersError,
+    error: crud.state.error,
+    usersError,
     filters: crud.state.filters,
     setFilters: crud.state.setFilters,
     resetFilters: crud.state.resetFilters,

@@ -21,16 +21,6 @@
       "updatedAt": "2026-11-10T08:00:00.000Z"
     },
     {
-      "id": "usr-teacher-02",
-      "name": "مهندس سارا احمدی 2",
-      "email": "teacher3@edu.com",
-      "password": "123456",
-      "role": "teacher",
-      "status": "active",
-      "createdAt": "2026-11-01T08:00:00.000Z",
-      "updatedAt": "2026-11-10T08:00:00.000Z"
-    },
-    {
       "id": "usr-student-01",
       "name": "محمد محمدی",
       "email": "student1@edu.com",
@@ -73,6 +63,16 @@
       "role": "admin",
       "status": "active",
       "id": "YqxHuw7wHcQ"
+    },
+    {
+      "name": "User Test",
+      "email": "mh4194215346363@gmail.com",
+      "password": "123456",
+      "role": "student",
+      "status": "active",
+      "createdAt": "2026-12-04T20:41:55.889Z",
+      "updatedAt": "2026-12-04T20:41:55.889Z",
+      "id": "QGUmgq8I9RY"
     }
   ],
   "classes": [
@@ -80,11 +80,7 @@
       "id": "cls-web-01",
       "title": "برنامه‌نویسی وب پیشرفته 1",
       "teacherId": "usr-teacher-01",
-      "studentIds": [
-        "usr-student-01",
-        "usr-student-04",
-        "BAImompfEJA"
-      ],
+      "studentIds": ["usr-student-01", "usr-student-04", "BAImompfEJA"],
       "capacity": 9,
       "status": "active",
       "description": "طراحی و پیاده‌سازی برنامه‌های وب با React و TypeScript.",
@@ -95,10 +91,7 @@
       "id": "cls-db-01",
       "title": "طراحی پایگاه داده",
       "teacherId": "usr-teacher-01",
-      "studentIds": [
-        "usr-student-01",
-        "usr-student-04"
-      ],
+      "studentIds": ["usr-student-01", "usr-student-04"],
       "capacity": 9,
       "status": "active",
       "description": "مدل‌سازی داده، SQL و طراحی پایگاه داده.",
@@ -106,28 +99,9 @@
       "updatedAt": "2026-11-26T08:57:19.827Z"
     },
     {
-      "id": "cls-cloud-01",
-      "title": "رایانش ابری ",
-      "teacherId": "usr-teacher-02",
-      "studentIds": [
-        "usr-student-01",
-        "usr-student-04",
-        "BAImompfEJA"
-      ],
-      "capacity": 5,
-      "status": "active",
-      "description": "مفاهیم زیرساخت و سرویس‌های ابری.",
-      "createdAt": "2026-11-01T08:00:00.000Z",
-      "updatedAt": "2026-11-20T10:09:37.710Z"
-    },
-    {
       "title": "کلاس تست جدید",
       "teacherId": "lVNMjvEvmFc",
-      "studentIds": [
-        "usr-student-01",
-        "usr-student-04",
-        "BAImompfEJA"
-      ],
+      "studentIds": ["usr-student-01", "usr-student-04", "BAImompfEJA"],
       "capacity": 4,
       "status": "active",
       "description": "",
@@ -138,14 +112,27 @@
     {
       "title": "کلاس 1",
       "teacherId": "lVNMjvEvmFc",
-      "studentIds": [
-        "BAImompfEJA"
-      ],
+      "studentIds": ["BAImompfEJA"],
       "capacity": 10,
       "status": "active",
       "description": "کلاس تستی ",
       "createdAt": "2026-11-20T10:10:18.491Z",
       "id": "StLiZWCnIaQ"
+    },
+    {
+      "title": "Class Test",
+      "teacherId": "usr-teacher-01",
+      "studentIds": [
+        "usr-student-01",
+        "usr-student-04",
+        "BAImompfEJA",
+        "QGUmgq8I9RY"
+      ],
+      "capacity": 10,
+      "status": "active",
+      "description": "",
+      "createdAt": "2026-12-04T20:42:44.635Z",
+      "id": "_3ZN4dboKNM"
     }
   ],
   "sessions": [
@@ -186,12 +173,20 @@
       "updatedAt": "2026-11-20T10:16:44.772Z"
     },
     {
-      "title": "Test کلاس ",
-      "date": "2026-11-20",
+      "title": "جلسه اول",
+      "date": "2026-12-05",
       "description": "",
-      "classId": "cls-web-01",
-      "createdAt": "2026-11-20T10:17:03.067Z",
-      "id": "cNQPQa2inSY"
+      "classId": "StLiZWCnIaQ",
+      "createdAt": "2026-12-04T20:43:11.344Z",
+      "id": "DDmYypMh238"
+    },
+    {
+      "title": "جلسه دوم",
+      "date": "2026-12-08",
+      "description": "",
+      "classId": "StLiZWCnIaQ",
+      "createdAt": "2026-12-04T20:43:23.752Z",
+      "id": "Yw5o60r9_lk"
     }
   ],
   "attendance": [
@@ -254,27 +249,6 @@
       "id": "mvrIDZ0fuOc"
     },
     {
-      "sessionId": "cNQPQa2inSY",
-      "classId": "cls-web-01",
-      "studentId": "usr-student-01",
-      "status": "absent",
-      "id": "-ZwIyH4nFIk"
-    },
-    {
-      "sessionId": "cNQPQa2inSY",
-      "classId": "cls-web-01",
-      "studentId": "usr-student-04",
-      "status": "present",
-      "id": "UPUd6nyXTD8"
-    },
-    {
-      "sessionId": "cNQPQa2inSY",
-      "classId": "cls-web-01",
-      "studentId": "BAImompfEJA",
-      "status": "absent",
-      "id": "XiawAxT7MMw"
-    },
-    {
       "sessionId": "ses-02-1",
       "classId": "cls-db-01",
       "studentId": "usr-student-04",
@@ -297,18 +271,15 @@
       "classId": "__global__",
       "authorId": "usr-admin-01",
       "targetAudience": null,
-      "targetRoles": [
-        "admin",
-        "teacher",
-        "student"
-      ],
+      "targetRoles": ["admin", "teacher", "student"],
       "seenBy": [
         "usr-admin-01",
         "usr-teacher-01",
-        "usr-student-01"
+        "usr-student-01",
+        "BAImompfEJA"
       ],
       "createdAt": "2026-11-10T08:00:00.000Z",
-      "updatedAt": "2026-11-10T08:00:00.000Z"
+      "updatedAt": "2026-12-04T21:13:28.408Z"
     },
     {
       "id": "an-02",
@@ -317,14 +288,10 @@
       "classId": "__global__",
       "authorId": "usr-admin-01",
       "targetAudience": null,
-      "targetRoles": [
-        "teacher"
-      ],
-      "seenBy": [
-        "usr-teacher-01"
-      ],
+      "targetRoles": ["teacher"],
+      "seenBy": ["usr-teacher-01", "usr-admin-01"],
       "createdAt": "2026-11-10T08:00:00.000Z",
-      "updatedAt": "2026-11-10T08:00:00.000Z"
+      "updatedAt": "2026-12-04T20:43:50.610Z"
     },
     {
       "id": "an-04",
@@ -334,28 +301,18 @@
       "authorId": "usr-teacher-01",
       "targetAudience": "students",
       "targetRoles": null,
-      "seenBy": [
-        "usr-student-01"
-      ],
+      "seenBy": ["usr-student-01", "BAImompfEJA"],
       "createdAt": "2026-11-10T08:00:00.000Z",
-      "updatedAt": "2026-11-10T08:00:00.000Z"
+      "updatedAt": "2026-12-04T21:13:29.982Z"
     },
     {
       "title": "اطلاعیه تستی",
       "content": "تست محتوای اطلاعیه\n",
       "classId": "__global__",
       "authorId": "usr-admin-01",
-      "targetRoles": [
-        "admin",
-        "teacher",
-        "student"
-      ],
+      "targetRoles": ["admin", "teacher", "student"],
       "targetAudience": null,
-      "seenBy": [
-        "usr-admin-01",
-        "usr-teacher-01",
-        "usr-student-01"
-      ],
+      "seenBy": ["usr-admin-01", "usr-teacher-01", "usr-student-01"],
       "createdAt": "2026-11-10T19:07:12.001Z",
       "id": "jI_692UNT4w"
     },
@@ -364,15 +321,9 @@
       "content": "تست متنی 0123",
       "classId": "__global__",
       "authorId": "usr-admin-01",
-      "targetRoles": [
-        "teacher",
-        "student"
-      ],
+      "targetRoles": ["teacher", "student"],
       "targetAudience": null,
-      "seenBy": [
-        "usr-student-01",
-        "usr-teacher-01"
-      ],
+      "seenBy": ["usr-student-01", "usr-teacher-01"],
       "createdAt": "2026-11-20T10:13:22.692Z",
       "id": "4xSRkrYYS_A"
     },
@@ -383,9 +334,10 @@
       "authorId": "usr-teacher-01",
       "targetAudience": "students",
       "targetRoles": null,
-      "seenBy": [],
+      "seenBy": ["usr-teacher-01"],
       "createdAt": "2026-11-20T10:23:41.797Z",
-      "id": "61W08oVYNFI"
+      "id": "61W08oVYNFI",
+      "updatedAt": "2026-12-04T20:48:59.314Z"
     }
   ],
   "assignments": [
@@ -405,34 +357,21 @@
       "description": "تمرین شماره 1 برای کلاس طراحی پایگاه داده.",
       "classId": "cls-db-01",
       "teacherId": "usr-teacher-01",
-      "deadline": "2026-11-29T23:59:59.999",
+      "deadline": "2026-11-29T20:29:59.999Z",
       "createdAt": "2026-11-10T08:00:00.000Z",
       "updatedAt": "2026-11-26T09:02:14.162Z"
     },
     {
-      "title": "تست تمرین",
-      "description": "00",
-      "deadline": "2026-11-27T23:59:59.999",
-      "classId": "cls-db-01",
+      "title": "تست تکلیف",
+      "description": "",
+      "deadline": "2026-12-05T20:29:59.999Z",
+      "classId": "_3ZN4dboKNM",
       "teacherId": "usr-teacher-01",
-      "createdAt": "2026-11-20T10:26:01.546Z",
-      "id": "0W4lBye1KGU",
-      "updatedAt": "2026-11-26T09:01:55.786Z"
+      "createdAt": "2026-12-04T20:50:02.751Z",
+      "id": "gGxVRGfxdjM"
     }
   ],
   "submissions": [
-    {
-      "id": "sub-01",
-      "assignmentId": null,
-      "studentId": "usr-student-01",
-      "content": "پاسخ آزمایشی دانشجو برای تکلیف 1: برنامه‌نویسی وب پیشرفته.",
-      "status": "returned",
-      "submittedAt": "2026-11-03T10:00:00.000Z",
-      "createdAt": "2026-11-10T08:00:00.000Z",
-      "updatedAt": "2026-11-10T19:14:51.814Z",
-      "grade": 15,
-      "feedback": "👌 "
-    },
     {
       "id": "sub-02",
       "assignmentId": "asg-01-2",
@@ -446,26 +385,6 @@
       "feedback": "پاسخ بررسی شد؛ عملکرد خوب است."
     },
     {
-      "assignmentId": null,
-      "studentId": "usr-student-04",
-      "content": "",
-      "grade": 0,
-      "feedback": "تکلیف در مهلت ارسال نشده است.",
-      "status": "graded",
-      "submittedAt": "2026-11-10T19:12:50.727Z",
-      "id": "oMHVg_Y15VI"
-    },
-    {
-      "assignmentId": null,
-      "studentId": "BAImompfEJA",
-      "content": "",
-      "grade": 0,
-      "feedback": "تکلیف در مهلت ارسال نشده است.",
-      "status": "graded",
-      "submittedAt": "2026-11-10T19:13:03.199Z",
-      "id": "0A569oRYyWg"
-    },
-    {
       "assignmentId": "asg-02-1",
       "studentId": "usr-student-01",
       "content": "تست پاسخ برگشتی 1",
@@ -477,31 +396,7 @@
       "updatedAt": "2026-11-20T11:05:56.701Z"
     },
     {
-      "assignmentId": "",
-      "studentId": "usr-student-01",
-      "content": "تست پاسخ",
-      "status": "submitted",
-      "submittedAt": "2026-11-20T10:27:41.686Z",
-      "id": "Eh3hOqYzn18"
-    },
-    {
-      "assignmentId": "",
-      "studentId": "usr-student-01",
-      "content": "تست پاسخ",
-      "status": "submitted",
-      "submittedAt": "2026-11-20T10:27:48.568Z",
-      "id": "e7z6oa5Rl-k"
-    },
-    {
-      "assignmentId": "",
-      "studentId": "usr-student-01",
-      "content": "تست پاسخ",
-      "status": "submitted",
-      "submittedAt": "2026-11-20T10:28:39.722Z",
-      "id": "6cmyooD0gQ0"
-    },
-    {
-      "assignmentId": "0W4lBye1KGU",
+      "assignmentId": null,
       "studentId": "usr-student-01",
       "content": "تست پاسخ برگشتی 2",
       "status": "graded",
@@ -515,21 +410,31 @@
       "assignmentId": "asg-01-2",
       "studentId": "usr-student-04",
       "content": "",
-      "grade": 0,
+      "grade": 10,
       "feedback": "تکلیف در مهلت ارسال نشده است.",
       "status": "graded",
       "submittedAt": "2026-11-20T20:52:20.656Z",
-      "id": "4a3W3aZtryw"
+      "id": "4a3W3aZtryw",
+      "updatedAt": "2026-12-04T21:12:45.204Z"
     },
     {
       "assignmentId": "asg-01-2",
       "studentId": "BAImompfEJA",
       "content": "",
-      "grade": 0,
+      "grade": 15,
       "feedback": "تکلیف در مهلت ارسال نشده است.",
       "status": "graded",
       "submittedAt": "2026-11-20T20:52:25.536Z",
-      "id": "_ubQH4ieRSc"
+      "id": "_ubQH4ieRSc",
+      "updatedAt": "2026-12-04T21:12:31.517Z"
+    },
+    {
+      "assignmentId": "gGxVRGfxdjM",
+      "studentId": "BAImompfEJA",
+      "content": "0.63210",
+      "status": "submitted",
+      "submittedAt": "2026-12-04T21:13:23.891Z",
+      "id": "0o_ltNuP084"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

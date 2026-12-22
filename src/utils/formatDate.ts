@@ -1,24 +1,3 @@
-export const formatDate = (date: string | Date | null | undefined): string => {
-  const dateObj = parseDate(date);
-  if (!dateObj) return "—";
-  return dateObj.toLocaleDateString("fa-IR");
-};
-
-export const formatDateTime = (
-  date: string | Date | null | undefined,
-): string => {
-  const dateObj = parseDate(date);
-  if (!dateObj) return "—";
-
-  const datePart = dateObj.toLocaleDateString("fa-IR");
-  const timePart = dateObj.toLocaleTimeString("fa-IR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  return `${datePart} - ${timePart}`;
-};
-
 const MS_PER_MINUTE = 60_000;
 export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 export const MS_PER_DAY = 24 * MS_PER_HOUR;
@@ -43,6 +22,47 @@ const RELATIVE_TIME_THRESHOLDS = [
   },
 ] as const;
 
+function parseDate(date: string | Date | null | undefined): Date | null {
+  if (!date) return null;
+  try {
+    let dateObj: Date;
+    if (typeof date === "string" && DATE_ONLY.test(date)) {
+      const parts = date.split("-");
+      const y = Number(parts[0]);
+      const m = Number(parts[1]);
+      const d = Number(parts[2]);
+      dateObj = new Date(y, m - 1, d);
+    } else {
+      dateObj = typeof date === "string" ? new Date(date) : date;
+    }
+    if (isNaN(dateObj.getTime())) return null;
+    return dateObj;
+  } catch {
+    return null;
+  }
+}
+
+export const formatDate = (date: string | Date | null | undefined): string => {
+  const dateObj = parseDate(date);
+  if (!dateObj) return "—";
+  return dateObj.toLocaleDateString("fa-IR");
+};
+
+export const formatDateTime = (
+  date: string | Date | null | undefined,
+): string => {
+  const dateObj = parseDate(date);
+  if (!dateObj) return "—";
+
+  const datePart = dateObj.toLocaleDateString("fa-IR");
+  const timePart = dateObj.toLocaleTimeString("fa-IR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  return `${datePart} - ${timePart}`;
+};
+
 export const formatRelativeTime = (
   date: string | Date | null | undefined,
 ): string => {
@@ -66,26 +86,6 @@ export const formatRelativeTime = (
 
   return formatDate(dateObj);
 };
-
-function parseDate(date: string | Date | null | undefined): Date | null {
-  if (!date) return null;
-  try {
-    let dateObj: Date;
-    if (typeof date === "string" && DATE_ONLY.test(date)) {
-      const parts = date.split("-");
-      const y = Number(parts[0]);
-      const m = Number(parts[1]);
-      const d = Number(parts[2]);
-      dateObj = new Date(y, m - 1, d);
-    } else {
-      dateObj = typeof date === "string" ? new Date(date) : date;
-    }
-    if (isNaN(dateObj.getTime())) return null;
-    return dateObj;
-  } catch {
-    return null;
-  }
-}
 
 export const isDateBeforeToday = (date: string | Date): boolean => {
   const dateObj = parseDate(date);

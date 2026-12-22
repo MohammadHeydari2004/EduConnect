@@ -1,12 +1,11 @@
 import { SearchIcon } from "#/components/common/icons";
-import { createPortal } from "react-dom";
-import { usePortalPosition } from "#/hooks/usePortalPosition.ts";
-import { useEffect, useMemo } from "react";
 import { MultiSelectActions } from "#/components/ui/MultiSelectActions.tsx";
 import { MultiSelectEmpty } from "#/components/ui/MultiSelectEmpty.tsx";
 import { MultiSelectOptionComponent } from "#/components/ui/MultiSelectOption.tsx";
-import type { ID } from "#/types";
-import type { MultiSelectOption } from "#/types";
+import { usePortalPosition } from "#/hooks/usePortalPosition.ts";
+import type { ID, MultiSelectOption } from "#/types";
+import { useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 
 interface MultiSelectDropdownProps {
   isOpen: boolean;
@@ -29,7 +28,6 @@ interface MultiSelectDropdownProps {
   onSelectAll: () => void;
   onSelectFiltered: () => void;
   onDeselectAll: () => void;
-  onActiveIndexChange?: (index: number) => void;
 }
 
 const MENU_DEFAULT_HEIGHT = 320;
@@ -55,17 +53,17 @@ export function MultiSelectDropdown({
   onSelectAll,
   onSelectFiltered,
   onDeselectAll,
-  onActiveIndexChange,
 }: MultiSelectDropdownProps) {
   const selectedIdsSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
   const position = usePortalPosition({
-    triggerRef: triggerRef,
+    triggerRef,
     menuRef: dropdownRef,
     defaultWidth: 280,
     defaultHeight: MENU_DEFAULT_HEIGHT,
     viewportPadding: 8,
     openDirection,
+    isOpen,
   });
 
   useEffect(() => {
@@ -78,9 +76,8 @@ export function MultiSelectDropdown({
 
   useEffect(() => {
     if (activeIndex < 0 || !listboxRef.current) return;
-    const el = listboxRef.current.querySelector<HTMLElement>(
-      `[data-active="true"]`,
-    );
+    const el =
+      listboxRef.current.querySelector<HTMLElement>(`[data-active="true"]`);
     el?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, listboxRef]);
 
@@ -93,8 +90,7 @@ export function MultiSelectDropdown({
 
   if (!isOpen) return null;
 
-  const viewportH =
-    typeof window !== "undefined" ? window.innerHeight : 800;
+  const viewportH = typeof window !== "undefined" ? window.innerHeight : 800;
   const maxH = Math.min(384, Math.max(200, viewportH - 32));
 
   return createPortal(
@@ -110,7 +106,7 @@ export function MultiSelectDropdown({
         width: position.width,
         maxWidth: "calc(100vw - 16px)",
         maxHeight: maxH,
-        zIndex: 60,
+        zIndex: 80,
       }}
     >
       <div className="border-b border-gray-200 p-2">
@@ -129,9 +125,7 @@ export function MultiSelectDropdown({
             aria-label={searchPlaceholder}
             className="w-full rounded-md border border-gray-200 py-1.5 pr-8 pl-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
-          <SearchIcon
-            className="absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
-          />
+          <SearchIcon className="absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
         </div>
         <MultiSelectActions
           options={options}
@@ -166,7 +160,6 @@ export function MultiSelectDropdown({
                 isActive={isActive}
                 onClick={() => {
                   onOptionClick(opt.id);
-                  if (onActiveIndexChange) onActiveIndexChange(index);
                 }}
                 aria-selected={isSelected}
                 data-active={isActive ? "true" : "false"}

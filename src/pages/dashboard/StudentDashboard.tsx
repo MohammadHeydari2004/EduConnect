@@ -3,10 +3,20 @@ import Card from "#/components/ui/Card.tsx";
 import PieChartCard from "#/components/ui/PieChartCard.tsx";
 import StatCard from "#/components/ui/StatCard.tsx";
 import { ATTENDANCE_LABELS } from "#/configs/constants";
-import { useStudentDashboardData } from "#/hooks/dashboardData";
+import { useStudentDashboardData } from "#/hooks/useDashboardData";
 import { attendanceService } from "#/services/attendance.ts";
 import type { AttendanceStatus, DashboardData, User } from "#/types";
-import { buildChartSummary, formatDate, formatRelativeTime, getRecentItems, isAnnouncementVisibleTo, MS_PER_DAY, MS_PER_HOUR, NEAR_DEADLINE_DAYS, NEAR_DEADLINE_HOURS } from "#/utils";
+import {
+  buildChartSummary,
+  formatDate,
+  formatRelativeTime,
+  getRecentItems,
+  isAnnouncementVisibleTo,
+  MS_PER_DAY,
+  MS_PER_HOUR,
+  NEAR_DEADLINE_DAYS,
+  NEAR_DEADLINE_HOURS,
+} from "#/utils";
 import { useMemo } from "react";
 
 const ATTENDANCE_COLORS: Record<string, string> = {
@@ -69,7 +79,7 @@ export default function StudentDashboard({ data, currentUser }: Props) {
         const deadline = new Date(a.deadline);
         return deadline.getTime() >= nowDate && deadline <= threeDaysFromNow;
       })
-      .sort(
+      .toSorted(
         (a, b) =>
           new Date(a.deadline).getTime() - new Date(b.deadline).getTime(),
       )
@@ -127,17 +137,17 @@ export default function StudentDashboard({ data, currentUser }: Props) {
           chartSummary={chartSummary}
           unit="جلسه"
           heightClass="h-72"
-          getColor={(entry) => ATTENDANCE_COLORS[entry.key ?? ""] ?? FALLBACK_COLOR}
+          getColor={(entry) =>
+            ATTENDANCE_COLORS[entry.key ?? ""] ?? FALLBACK_COLOR
+          }
           tooltip={(first) => {
             const itemColor = first.color ?? "#333";
             const value = typeof first.value === "number" ? first.value : 0;
             const percentage = ((
-              first.payload as
-                { percentage?: number } | undefined
+              first.payload as { percentage?: number } | undefined
             )?.percentage ?? 0) as number;
-            const name = ((
-              first.payload as { name?: string } | undefined
-            )?.name ?? first.name) as string;
+            const name = ((first.payload as { name?: string } | undefined)
+              ?.name ?? first.name) as string;
             return (
               <div className="min-w-40">
                 <p
@@ -147,12 +157,8 @@ export default function StudentDashboard({ data, currentUser }: Props) {
                   {name}
                 </p>
                 <div className="flex items-center justify-between gap-4 py-0.5">
-                  <span className="text-gray-600">
-                    تعداد جلسات:
-                  </span>
-                  <span className="font-bold text-gray-800">
-                    {value}
-                  </span>
+                  <span className="text-gray-600">تعداد جلسات:</span>
+                  <span className="font-bold text-gray-800">{value}</span>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-0.5">
                   <span className="text-gray-600">درصد:</span>

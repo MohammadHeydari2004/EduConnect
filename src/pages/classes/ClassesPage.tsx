@@ -9,6 +9,8 @@ import ClassFilters from "#/pages/classes/ClassFilters.tsx";
 import ClassForm from "#/pages/classes/ClassForm.tsx";
 import ClassTable from "#/pages/classes/ClassTable.tsx";
 import { useClassesPage } from "#/hooks/useClassesPage";
+import { hasActiveFilters } from "#/utils";
+import { useEffect } from "react";
 
 export default function ClassesPage() {
   const { addToast } = useToast();
@@ -16,6 +18,8 @@ export default function ClassesPage() {
     isAdmin,
     teachers,
     users,
+    usersLoading,
+    usersError,
     loading,
     error,
     filters,
@@ -35,6 +39,12 @@ export default function ClassesPage() {
     canManageClass,
     refresh,
   } = useClassesPage();
+
+  const hasActive = hasActiveFilters(filters);
+
+  useEffect(() => {
+    if (usersError) addToast(usersError, "error");
+  }, [usersError, addToast]);
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -61,11 +71,12 @@ export default function ClassesPage() {
         {loading ? (
           <Loading />
         ) : error ? (
-          <ErrorAlert message={error} />
+          <ErrorAlert message={error} onRetry={refresh} />
         ) : (
           <>
             <EmptyListState
               items={filteredClasses}
+              hasActiveFilters={hasActive}
               emptyTitle="کلاسی ثبت نشده است"
               emptyDescription="هنوز هیچ کلاسی در سیستم وجود ندارد."
               notFoundTitle="کلاسی پیدا نشد"
@@ -85,22 +96,23 @@ export default function ClassesPage() {
         )}
       </Card>
 
-      {(classModal.isOpen("create") || classModal.isOpen("edit")) && (
-        <ClassForm
-          key={`class-form-${classModal.target?.id ?? "new"}`}
-          users={users ?? []}
-          initialData={classModal.target}
-          onClose={classModal.close}
-          onSuccess={(message) => {
-            addToast(message, "success");
-            classModal.close();
-            refresh();
-          }}
-          onError={(message) => {
-            addToast(message, "error");
-          }}
-        />
-      )}
+      {!usersLoading &&
+        (classModal.isOpen("create") || classModal.isOpen("edit")) && (
+          <ClassForm
+            key={`class-form-${classModal.target?.id ?? "new"}`}
+            users={users ?? []}
+            initialData={classModal.target}
+            onClose={classModal.close}
+            onSuccess={(message) => {
+              addToast(message, "success");
+              classModal.close();
+              refresh();
+            }}
+            onError={(message) => {
+              addToast(message, "error");
+            }}
+          />
+        )}
 
       <ConfirmDialog
         isOpen={statusModal.isOpen("status")}
@@ -122,7 +134,7 @@ export default function ClassesPage() {
       <ConfirmDialog
         isOpen={classModal.isOpen("delete")}
         title="حذف کلاس"
-        message={`آیا از حذف کامل کلاس "${classModal.target?.title ?? ""}" مطمئن هستید؟ این عمل قابل بازگشت نیست.`}
+        message={`آیا از حذف کلاس "${classModal.target?.title ?? ""}" مطمئن هستید؟ این عمل قابل بازگشت نیست.`}
         onClose={classModal.close}
         onConfirm={handleDelete}
         isLoading={isDeleting}

@@ -20,8 +20,8 @@ function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
           خطای غیرمنتظره در رندر
         </h2>
         <p className="mb-6 text-sm text-gray-600">
-          متأسفانه مشکلی در بارگذاری برنامه رخ داده است. می‌توانید دوباره
-          تلاش کنید.
+          متأسفانه مشکلی در بارگذاری برنامه رخ داده است. می‌توانید دوباره تلاش
+          کنید.
         </p>
 
         {import.meta.env.DEV && error ? (
@@ -46,7 +46,10 @@ interface ErrorBoundaryWrapperProps {
   resetKeys?: unknown[] | undefined;
 }
 
-function ErrorBoundaryWrapper({ children, resetKeys }: ErrorBoundaryWrapperProps) {
+function ErrorBoundaryWrapper({
+  children,
+  resetKeys,
+}: ErrorBoundaryWrapperProps) {
   return (
     <ReactErrorBoundary
       FallbackComponent={ErrorFallback}

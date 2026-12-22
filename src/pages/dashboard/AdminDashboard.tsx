@@ -122,7 +122,7 @@ export default function AdminDashboard({ data }: Props) {
                   key: "capacity",
                   title: "ظرفیت",
                   width: "15%",
-                  render: (c) => `${c.studentIds.length}/${c.capacity}`,
+                  render: (c) => `${(c.studentIds || []).length}/${c.capacity}`,
                 },
                 {
                   key: "status",
@@ -151,7 +151,7 @@ export default function AdminDashboard({ data }: Props) {
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
                     <span>
                       <span className="text-gray-500">ظرفیت:</span>{" "}
-                      {c.studentIds.length}/{c.capacity}
+                      {(c.studentIds || []).length}/{c.capacity}
                     </span>
                     <span>
                       <span className="text-gray-500">تاریخ:</span>{" "}

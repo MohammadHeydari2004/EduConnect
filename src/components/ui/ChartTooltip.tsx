@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
-import { useId } from "react";
 import type { ChartPayloadEntry } from "#/utils";
+import { useId, type ReactNode } from "react";
 
 type TooltipRenderFn =
   | ((entry: ChartPayloadEntry) => ReactNode)

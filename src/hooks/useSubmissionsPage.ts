@@ -1,8 +1,8 @@
-﻿import { useAuth } from "#/contexts/AuthContext.ts";
-import { useToast } from "#/hooks/useToast.ts";
-import { showErrorToast } from "#/hooks/useToastHelpers.ts";
-import { useMapById } from "#/hooks/useMapById.ts";
+﻿import { MAX_ASSIGNMENT_GRADE } from "#/configs/constants";
+import { useAuth } from "#/contexts/AuthContext.ts";
 import { useAsyncData } from "#/hooks/useAsyncData.ts";
+import { useMapById } from "#/hooks/useMapById.ts";
+import { useToast } from "#/hooks/useToast.ts";
 import { assignmentService } from "#/services/assignment.ts";
 import { classService } from "#/services/class.ts";
 import { submissionService } from "#/services/submission.ts";
@@ -13,10 +13,10 @@ import {
   getUserEmailFromMap,
   isAdmin,
   isDeadlineExpired,
+  showErrorToast,
 } from "#/utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { MAX_ASSIGNMENT_GRADE } from "#/configs/constants";
 
 interface SubmissionsPageData {
   assignment: Assignment;
@@ -28,6 +28,7 @@ interface SubmissionsPageData {
 export interface StudentSubmissionStatus {
   student: User;
   submission: Submission | null;
+  hasContent: boolean;
   isLate: boolean;
   isMissing: boolean;
   canGrade: boolean;
@@ -40,6 +41,7 @@ interface UseSubmissionsPageReturn {
   classMap: Map<ID, ClassItem>;
   loading: boolean;
   error: string;
+  authorized: boolean | null;
   gradedCount: number;
   submittedCount: number;
   isDeadlinePassed: boolean;
@@ -57,7 +59,10 @@ interface UseSubmissionsPageReturn {
   refresh: () => void;
 }
 
-async function fetchSubmissionsPageData(assignmentId: ID, signal?: AbortSignal): Promise<SubmissionsPageData> {
+async function fetchSubmissionsPageData(
+  assignmentId: ID,
+  signal?: AbortSignal,
+): Promise<SubmissionsPageData> {
   const [assignment, submissions, users, classes] = await Promise.all([
     assignmentService.getById(assignmentId),
     submissionService.getByAssignment(assignmentId, signal),
@@ -86,26 +91,37 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
   const gradingInitializedRef = useRef<ID | null>(null);
 
   const { data, loading, error, refresh } = useAsyncData<SubmissionsPageData>({
-    fetcher: (signal) => id ? fetchSubmissionsPageData(assignmentId, signal) : Promise.reject(new Error("شناسه تکلیف نامعتبر است.")),
+    fetcher: (signal) =>
+      id
+        ? fetchSubmissionsPageData(assignmentId, signal)
+        : Promise.reject(new Error("شناسه تکلیف نامعتبر است.")),
     deps: [assignmentId],
     fallbackError: "خطا در بارگذاری پاسخ‌ها.",
   });
 
-  const assignment = data?.assignment ?? null;
-  const submissions = data?.submissions ?? [];
-  const users = data?.users ?? [];
-  const classes = data?.classes ?? [];
+  const assignment = useMemo(() => data?.assignment ?? null, [data]);
+  const submissions = useMemo(() => data?.submissions ?? [], [data]);
+  const users = useMemo(() => data?.users ?? [], [data]);
+  const classes = useMemo(() => data?.classes ?? [], [data]);
 
   const userMap = useMapById(users);
   const classMap = useMapById(classes);
-
   const getUserEmail = (userId: ID) => getUserEmailFromMap(userMap, userId);
   const getClassName = (classId: ID) => getClassNameFromMap(classMap, classId);
 
   const isDeadlinePassed = useMemo(
-    () => assignment ? isDeadlineExpired(assignment.deadline) : false,
+    () => (assignment ? isDeadlineExpired(assignment.deadline) : false),
     [assignment],
   );
+
+  const authorized = useMemo(() => {
+    if (!currentUser || !data) return null;
+    return (
+      isAdmin(currentUser) ||
+      (currentUser.role === "teacher" &&
+        data.assignment.teacherId === currentUser.id)
+    );
+  }, [currentUser, data]);
 
   const studentStatuses = useMemo((): StudentSubmissionStatus[] => {
     if (!assignment) return [];
@@ -114,7 +130,9 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
     if (!classItem) return [];
 
     const studentIds = classItem.studentIds || [];
-    const submissionsByStudent = new Map(submissions.map((s) => [s.studentId, s]));
+    const submissionsByStudent = new Map(
+      submissions.map((s) => [s.studentId, s]),
+    );
 
     return studentIds
       .filter((studentId) => userMap.has(studentId))
@@ -123,18 +141,26 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
         if (!student) return null;
 
         const submission = submissionsByStudent.get(studentId) ?? null;
-        const hasContent = submission && submission.content && submission.content.trim().length > 0;
-        const effectiveSubmission = hasContent || submission?.status === "graded" ? submission : null;
+        const hasContent = Boolean(
+          submission &&
+          submission.content &&
+          submission.content.trim().length > 0,
+        );
+        const effectiveSubmission =
+          hasContent || submission?.status === "graded" ? submission : null;
 
-        const isLate = effectiveSubmission
-          ? new Date(effectiveSubmission.submittedAt) > new Date(assignment.deadline)
-          : false;
+        const isLate =
+          hasContent && effectiveSubmission
+            ? new Date(effectiveSubmission.submittedAt) >
+              new Date(assignment.deadline)
+            : false;
         const isMissing = !effectiveSubmission && isDeadlinePassed;
         const canGrade = Boolean(effectiveSubmission && !isMissing);
 
         return {
           student,
           submission: effectiveSubmission,
+          hasContent,
           isLate,
           isMissing,
           canGrade,
@@ -145,14 +171,12 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
 
   const gradedCount = useMemo(
     () =>
-      studentStatuses.filter(
-        (s) => s.submission?.status === "graded" || s.isMissing,
-      ).length,
+      studentStatuses.filter((s) => s.submission?.status === "graded").length,
     [studentStatuses],
   );
 
   const submittedCount = useMemo(
-    () => studentStatuses.filter((s) => s.submission).length,
+    () => studentStatuses.filter((s) => s.hasContent).length,
     [studentStatuses],
   );
 
@@ -164,7 +188,8 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
 
     const isAdminUser = isAdmin(currentUser);
     const isTeacherOwner =
-      currentUser.role === "teacher" && currentAssignment.teacherId === currentUser.id;
+      currentUser.role === "teacher" &&
+      currentAssignment.teacherId === currentUser.id;
 
     if (!isAdminUser && !isTeacherOwner) {
       navigate("/assignments", { replace: true });
@@ -174,29 +199,25 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
     if (gradingInitializedRef.current === assignmentId) return;
     gradingInitializedRef.current = assignmentId;
 
-    const initialGrading: Record<
-      ID,
-      { grade: string; feedback: string }
-    > = {};
-    currentSubmissions.forEach((sub) => {
+    const initialGrading: Record<ID, { grade: string; feedback: string }> = {};
+    for (const sub of currentSubmissions) {
       initialGrading[sub.id] = {
         grade: sub.grade?.toString() ?? "",
         feedback: sub.feedback ?? "",
       };
-    });
+    }
     setGrading(initialGrading);
   }, [assignmentId, currentUser, data, navigate]);
 
-  const handleGradeChange = useCallback((
-    submissionId: ID,
-    field: "grade" | "feedback",
-    value: string,
-  ) => {
-    setGrading((prev) => {
-      const current = prev[submissionId] || { grade: "", feedback: "" };
-      return { ...prev, [submissionId]: { ...current, [field]: value } };
-    });
-  }, []);
+  const handleGradeChange = useCallback(
+    (submissionId: ID, field: "grade" | "feedback", value: string) => {
+      setGrading((prev) => {
+        const current = prev[submissionId] || { grade: "", feedback: "" };
+        return { ...prev, [submissionId]: { ...current, [field]: value } };
+      });
+    },
+    [],
+  );
 
   const parseGrade = useCallback(
     (gradeValue: string): { gradeNum: number | null; error: string | null } => {
@@ -204,11 +225,7 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
         return { gradeNum: null, error: "لطفاً نمره را وارد کنید." };
       }
       const gradeNum = Number(gradeValue);
-      if (
-        isNaN(gradeNum) ||
-        gradeNum < 0 ||
-        gradeNum > MAX_ASSIGNMENT_GRADE
-      ) {
+      if (isNaN(gradeNum) || gradeNum < 0 || gradeNum > MAX_ASSIGNMENT_GRADE) {
         return {
           gradeNum: null,
           error: `نمره باید عددی بین 0 تا ${MAX_ASSIGNMENT_GRADE} باشد.`,
@@ -216,25 +233,26 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
       }
       return { gradeNum, error: null };
     },
-    [MAX_ASSIGNMENT_GRADE],
+    [],
   );
 
   const handleSaveMissing = useCallback(
     async (student: User) => {
       setSavingId(student.id);
       try {
-        const existingList = await submissionService.getByAssignment(
-          assignmentId,
-        );
+        const existingList =
+          await submissionService.getByAssignment(assignmentId);
         const existing = existingList.find((s) => s.studentId === student.id);
+        let submissionId: ID;
         if (existing) {
           await submissionService.update(existing.id, {
             grade: 0,
             feedback: "تکلیف در مهلت ارسال نشده است.",
             status: "graded",
           });
+          submissionId = existing.id;
         } else {
-          await submissionService.create({
+          const created = await submissionService.create({
             assignmentId,
             studentId: student.id,
             content: "",
@@ -242,8 +260,16 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
             feedback: "تکلیف در مهلت ارسال نشده است.",
             status: "graded",
           });
+          submissionId = created.id;
         }
         addToast("نمره ۰ به صورت خودکار ثبت شد.", "success");
+        setGrading((prev) => ({
+          ...prev,
+          [submissionId]: {
+            grade: "0",
+            feedback: "تکلیف در مهلت ارسال نشده است.",
+          },
+        }));
         refresh();
       } catch (err) {
         showErrorToast(
@@ -263,12 +289,11 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
       gradeData: { grade: string; feedback: string },
       student: User,
     ) => {
-      const { gradeNum, error } = parseGrade(gradeData.grade);
-      if (error) {
-        addToast(error, "error");
+      const { gradeNum, error: validationError } = parseGrade(gradeData.grade);
+      if (validationError) {
+        addToast(validationError, "error");
         return;
       }
-
       setSavingId(student.id);
       try {
         await submissionService.update(submission.id, {
@@ -336,7 +361,7 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
         setSavingId(null);
       }
     },
-    [addToast, refresh]
+    [addToast, refresh],
   );
 
   return {
@@ -346,6 +371,7 @@ export function useSubmissionsPage(): UseSubmissionsPageReturn {
     classMap,
     loading,
     error: error || "",
+    authorized,
     gradedCount,
     submittedCount,
     isDeadlinePassed,

@@ -1,3 +1,5 @@
+import { DEFAULT_TARGET_AUDIENCE } from "#/configs/constants/announcementConstants.ts";
+import { GLOBAL_ANNOUNCEMENT_CLASS_ID } from "#/configs/constants/classConstants.ts";
 import type {
   AnnouncementPayload,
   ClassItem,
@@ -6,8 +8,6 @@ import type {
   TargetAudience,
   UserRole,
 } from "#/types";
-import { GLOBAL_ANNOUNCEMENT_CLASS_ID } from "#/configs/constants/classConstants.ts";
-import { DEFAULT_TARGET_AUDIENCE } from "#/configs/constants/announcementConstants.ts";
 
 interface BuildAnnouncementPayloadOptions {
   title: string;
@@ -47,7 +47,7 @@ export function buildAnnouncementPayload({
 export function validateGlobalAnnouncementRoles(
   isAdmin: boolean,
   classId: string,
-  targetRoles: UserRole[]
+  targetRoles: UserRole[],
 ): string | null {
   if (
     isAdmin &&
@@ -61,7 +61,7 @@ export function validateGlobalAnnouncementRoles(
 
 export function getAnnouncementClassOptions(
   isAdmin: boolean,
-  classes: ClassItem[]
+  classes: ClassItem[],
 ): SelectOption<string>[] {
   return isAdmin
     ? [

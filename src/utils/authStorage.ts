@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from "#/configs/constants/storageKeys.ts";
-import { isValidUser } from "#/utils/guards.ts";
 import type { User } from "#/types";
+import { isValidUser } from "#/utils/guards.ts";
 
 const STORAGE_ERROR_MESSAGES = {
   QuotaExceededError:
@@ -55,7 +55,7 @@ export function setStoredUser(user: User): void {
   try {
     localStorage.setItem(STORAGE_KEYS.authUser, JSON.stringify(user));
   } catch (error) {
-    throw new Error(getStorageErrorMessage(error));
+    throw new Error(getStorageErrorMessage(error), { cause: error });
   }
 }
 
@@ -63,6 +63,6 @@ export function clearStoredUser(): void {
   try {
     localStorage.removeItem(STORAGE_KEYS.authUser);
   } catch (error) {
-    throw new Error(getStorageErrorMessage(error));
+    throw new Error(getStorageErrorMessage(error), { cause: error });
   }
 }

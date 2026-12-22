@@ -1,6 +1,7 @@
 import Select from "#/components/ui/Select.tsx";
 import { ALL_ROLES } from "#/configs/constants";
-import type { TargetAudience, UserRole } from "#/types";import { getRoleLabel } from "#/utils";
+import type { TargetAudience, UserRole } from "#/types";
+import { getRoleLabel } from "#/utils";
 
 interface GlobalAnnouncementRolesProps {
   targetRoles: UserRole[];
@@ -20,19 +21,14 @@ export function GlobalAnnouncementRoles({
       </legend>
       <div className="flex flex-wrap gap-3">
         {ALL_ROLES.map((role: UserRole) => (
-          <label
-            key={role}
-            className="flex cursor-pointer items-center gap-2"
-          >
+          <label key={role} className="flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
               checked={targetRoles.includes(role)}
               onChange={() => onToggle(role)}
               className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
-            <span className="text-sm text-gray-700">
-              {getRoleLabel(role)}
-            </span>
+            <span className="text-sm text-gray-700">{getRoleLabel(role)}</span>
           </label>
         ))}
       </div>

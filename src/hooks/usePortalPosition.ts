@@ -7,6 +7,7 @@ interface UsePortalPositionOptions {
   defaultHeight?: number;
   viewportPadding?: number;
   openDirection?: "down" | "up";
+  isOpen: boolean;
 }
 
 interface Position {
@@ -22,17 +23,21 @@ export function usePortalPosition({
   defaultHeight = 100,
   viewportPadding = 8,
   openDirection = "down",
+  isOpen,
 }: UsePortalPositionOptions) {
   const [position, setPosition] = useState<Position | null>(null);
 
   const updatePosition = useCallback(() => {
     if (!triggerRef.current) return;
 
+    if (!isOpen) return;
+
     const btnRect = triggerRef.current.getBoundingClientRect();
     const viewportWidth = document.documentElement.clientWidth;
     const viewportHeight = window.innerHeight;
 
-    const menuWidth = menuRef.current?.offsetWidth || defaultWidth;
+    const menuWidth =
+      menuRef.current?.offsetWidth || btnRect.width || defaultWidth;
     const menuHeight = menuRef.current?.offsetHeight || defaultHeight;
 
     let left = btnRect.left;
@@ -57,7 +62,15 @@ export function usePortalPosition({
     }
 
     setPosition({ top, left, width: menuWidth });
-  }, [triggerRef, menuRef, defaultWidth, defaultHeight, viewportPadding, openDirection]);
+  }, [
+    triggerRef,
+    menuRef,
+    defaultWidth,
+    defaultHeight,
+    viewportPadding,
+    openDirection,
+    isOpen,
+  ]);
 
   useEffect(() => {
     updatePosition();
@@ -69,6 +82,11 @@ export function usePortalPosition({
       window.removeEventListener("resize", updatePosition, true);
     };
   }, [updatePosition]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    updatePosition();
+  }, [isOpen, updatePosition]);
 
   return position ?? { top: -9999, left: -9999, width: defaultWidth };
 }

@@ -3,10 +3,9 @@ import Modal from "#/components/ui/Modal.tsx";
 import Textarea from "#/components/ui/Textarea.tsx";
 import { useToast } from "#/hooks/useToast.ts";
 import { validateSubmissionForm } from "#/pages/assignments/validators.ts";
-import type { ID, Submission, SubmissionFormErrors } from "#/types";
 import { submissionService } from "#/services/submission.ts";
-import { showErrorToast } from "#/hooks/useToastHelpers.ts";
-import { formatDate, isDeadlineExpired } from "#/utils";
+import type { ID, Submission, SubmissionFormErrors } from "#/types";
+import { formatDate, isDeadlineExpired, showErrorToast } from "#/utils";
 import { useMemo, useState } from "react";
 
 interface Props {
@@ -70,7 +69,10 @@ export default function SubmissionForm({
       }
       onSuccess(result);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "خطا در ذخیره پاسخ. لطفاً دوباره تلاش کنید.";
+      const message =
+        err instanceof Error
+          ? err.message
+          : "خطا در ذخیره پاسخ. لطفاً دوباره تلاش کنید.";
       showErrorToast(addToast, message);
       setErrors({ form: message });
     } finally {

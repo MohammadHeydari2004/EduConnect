@@ -1,6 +1,5 @@
-
-import { baseApi } from "#/services/api/baseApi.ts";
 import { API_ENDPOINTS } from "#/configs/constants";
+import { baseApi } from "#/services/api/baseApi.ts";
 import type { LoginPayload, User, UserWithPassword } from "#/types";
 import { normalizeEmail, removePassword } from "#/utils";
 
@@ -22,6 +21,7 @@ export async function loginUser(payload: LoginPayload): Promise<User> {
   }
 
   const user = users[0]!;
+
   if (user.password !== password) {
     throw new Error(invalidCredentials);
   }

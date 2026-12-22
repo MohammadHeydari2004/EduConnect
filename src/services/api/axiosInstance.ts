@@ -2,7 +2,7 @@ import {
   API_REQUEST_TIMEOUT_MS,
   HTTP_STATUS_MESSAGES,
 } from "#/configs/constants";
-import axios, { type AxiosError } from "axios";
+import { create, type AxiosError } from "axios";
 
 class ApiError extends Error {
   public readonly userMessage: string;
@@ -40,29 +40,7 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
 
-function resolveUserMessage(
-  error: AxiosError<{ message?: string; error?: string }>,
-): string {
-  if (error.code === "ECONNABORTED") {
-    return "زمان درخواست به پایان رسید. لطفاً اتصال اینترنت خود را بررسی کنید.";
-  }
-
-  if (error.code === "ERR_NETWORK" || !error.response) {
-    return "سرور در دسترس نیست. لطفاً از اجرای json-server مطمئن شوید.";
-  }
-
-  const serverMessage =
-    error.response.data?.message || error.response.data?.error;
-
-  if (serverMessage) return serverMessage;
-
-  return (
-    HTTP_STATUS_MESSAGES[error.response.status] ??
-    "خطای ناشناخته‌ای در ارتباط با سرور رخ داد."
-  );
-}
-
-const axiosInstance = axios.create({
+const axiosInstance = create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:4003",
   headers: {
     "Content-Type": "application/json",
@@ -87,5 +65,27 @@ axiosInstance.interceptors.response.use(
     );
   },
 );
+
+function resolveUserMessage(
+  error: AxiosError<{ message?: string; error?: string }>,
+): string {
+  if (error.code === "ECONNABORTED") {
+    return "زمان درخواست به پایان رسید. لطفاً اتصال اینترنت خود را بررسی کنید.";
+  }
+
+  if (error.code === "ERR_NETWORK" || !error.response) {
+    return "سرور در دسترس نیست. لطفاً از اجرای json-server مطمئن شوید.";
+  }
+
+  const serverMessage =
+    error.response.data?.message || error.response.data?.error;
+
+  if (serverMessage) return serverMessage;
+
+  return (
+    HTTP_STATUS_MESSAGES[error.response.status] ??
+    "خطای ناشناخته‌ای در ارتباط با سرور رخ داد."
+  );
+}
 
 export default axiosInstance;
