@@ -20,7 +20,7 @@ import {
   showErrorToast,
 } from "#/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 
 function getClassRoles(
   currentUser: User | undefined | null,

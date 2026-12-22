@@ -16,7 +16,7 @@ import {
   showErrorToast,
 } from "#/utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 
 interface SubmissionsPageData {
   assignment: Assignment;

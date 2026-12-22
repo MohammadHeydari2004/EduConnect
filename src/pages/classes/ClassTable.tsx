@@ -1,12 +1,16 @@
-import { Link, useNavigate } from "react-router-dom";
+import ClassCapacityBadge from "#/components/common/ClassCapacityBadge.tsx";
 import Button from "#/components/ui/Button.tsx";
 import MenuItem from "#/components/ui/MenuItem.tsx";
 import StatusChip from "#/components/ui/StatusChip.tsx";
 import Table from "#/components/ui/Table.tsx";
-import ClassCapacityBadge from "#/components/common/ClassCapacityBadge.tsx";
 import { useMapById } from "#/hooks/useMapById.ts";
 import type { ClassItem, User } from "#/types";
-import { getEffectiveStatus, getStatusLabel, getUserNameFromMap } from "#/utils";
+import {
+  getEffectiveStatus,
+  getStatusLabel,
+  getUserNameFromMap,
+} from "#/utils";
+import { Link, useNavigate } from "react-router";
 
 interface ClassTableProps {
   classes: ClassItem[];
@@ -43,12 +47,12 @@ function ClassTable({
         </Link>
       ),
     },
-{
-        key: "teacherId",
-        title: "استاد",
-        width: "16%",
-        render: (c: ClassItem) => getUserNameFromMap(userMap, c.teacherId),
-      },
+    {
+      key: "teacherId",
+      title: "استاد",
+      width: "16%",
+      render: (c: ClassItem) => getUserNameFromMap(userMap, c.teacherId),
+    },
     {
       key: "capacity",
       title: "ظرفیت",
@@ -78,7 +82,10 @@ function ClassTable({
                     <Button variant="secondary" onClick={() => onEdit(c)}>
                       ویرایش
                     </Button>
-                    <Button variant="secondary" onClick={() => onToggleStatus(c)}>
+                    <Button
+                      variant="secondary"
+                      onClick={() => onToggleStatus(c)}
+                    >
                       {c.status === "active" ? "غیرفعال کردن" : "فعال کردن"}
                     </Button>
                     <Button variant="danger" onClick={() => onDelete(c)}>

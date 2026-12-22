@@ -3,7 +3,7 @@ import { navItems } from "#/configs/navigation.tsx";
 import { useAuth } from "#/contexts/AuthContext.ts";
 import { useIsMobile } from "#/hooks/useMediaQuery.ts";
 import { type Ref, useMemo } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink } from "react-router";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -32,7 +32,7 @@ function Sidebar({ isOpen, onClose, ref }: SidebarProps) {
           onClick={onClose}
         />
       )}
-      
+
       <aside
         ref={ref}
         aria-hidden={isDrawerClosed}

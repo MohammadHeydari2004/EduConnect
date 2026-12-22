@@ -3,7 +3,7 @@ import Sidebar from "#/components/common/Sidebar.tsx";
 import { useLockBodyScroll } from "#/hooks/useLockBodyScroll.ts";
 import { useIsMobile } from "#/hooks/useMediaQuery.ts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 
 interface MainLayoutProps {
   children: ReactNode;

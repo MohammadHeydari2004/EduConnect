@@ -1,6 +1,6 @@
+import ClassCapacityBadge from "#/components/common/ClassCapacityBadge.tsx";
 import EmptyState from "#/components/common/EmptyState.tsx";
 import Loading from "#/components/common/Loading.tsx";
-import ClassCapacityBadge from "#/components/common/ClassCapacityBadge.tsx";
 import Button from "#/components/ui/Button.tsx";
 import Card from "#/components/ui/Card.tsx";
 import ErrorAlert from "#/components/ui/ErrorAlert.tsx";
@@ -8,9 +8,10 @@ import StatusChip from "#/components/ui/StatusChip.tsx";
 import { useAuth } from "#/contexts/AuthContext.ts";
 import { useAsyncData } from "#/hooks/useAsyncData.ts";
 import { classService } from "#/services/class.ts";
-import type { ClassItem } from "#/types";import { getEffectiveStatus } from "#/utils";
+import type { ClassItem } from "#/types";
+import { getEffectiveStatus } from "#/utils";
 import { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 export default function StudentClassesPage() {
   const { user: currentUser } = useAuth();

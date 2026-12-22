@@ -9,7 +9,7 @@ import MainLayout from "#/layouts/MainLayout.tsx";
 import ProtectedRoute from "#/routes/ProtectedRoute.tsx";
 import RoleGuard from "#/routes/RoleGuard.tsx";
 import { lazy, Suspense } from "react";
-import { Outlet, Route, Routes } from "react-router-dom";
+import { Outlet, Route, Routes } from "react-router";
 
 const DashboardPage = lazy(
   () => import("#/pages/dashboard/DashboardContainer.tsx"),

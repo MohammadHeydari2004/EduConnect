@@ -1,13 +1,13 @@
+import { EyeIcon, EyeSlashIcon } from "#/components/common/icons";
 import Button from "#/components/ui/Button.tsx";
 import Card from "#/components/ui/Card.tsx";
 import Input from "#/components/ui/Input.tsx";
-import { EyeIcon, EyeSlashIcon } from "#/components/common/icons";
 import { useAuth } from "#/contexts/AuthContext.ts";
 import { useFieldErrors } from "#/hooks/useFieldErrors.ts";
 import { useToast } from "#/hooks/useToast.ts";
-import { useState, type FormEvent } from "react";
-import { Navigate, useLocation } from "react-router-dom";
 import { validateEmail } from "#/utils";
+import { useState, type FormEvent } from "react";
+import { Navigate, useLocation } from "react-router";
 
 function LoginPage() {
   const { login, isAuthenticated } = useAuth();
@@ -44,7 +44,10 @@ function LoginPage() {
       setIsSubmitting(true);
       await login({ email, password });
     } catch (err) {
-      addToast(err instanceof Error ? err.message : "ورود ناموفق بود.", "error");
+      addToast(
+        err instanceof Error ? err.message : "ورود ناموفق بود.",
+        "error",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -63,9 +66,7 @@ function LoginPage() {
   if (isAuthenticated) {
     const from = (location.state as { from?: unknown } | null)?.from;
     const target =
-      typeof from === "string" &&
-      from.startsWith("/") &&
-      !from.startsWith("//")
+      typeof from === "string" && from.startsWith("/") && !from.startsWith("//")
         ? from
         : "/";
     return <Navigate to={target} replace />;
@@ -75,7 +76,10 @@ function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-linear-to-br from-blue-50 to-indigo-100 px-4 py-8">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-white shadow-lg" aria-hidden="true">
+          <div
+            className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-white shadow-lg"
+            aria-hidden="true"
+          >
             <span className="text-5xl">🎓</span>
           </div>
           <h1 className="text-3xl font-bold text-gray-800">EduConnect</h1>
@@ -84,7 +88,7 @@ function LoginPage() {
           </p>
         </div>
         <Card>
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <Input
               label="ایمیل"
               type="email"
@@ -124,11 +128,7 @@ function LoginPage() {
                 </button>
               }
             />
-            <Button
-              type="submit"
-              className="w-full"
-              isLoading={isSubmitting}
-            >
+            <Button type="submit" className="w-full" isLoading={isSubmitting}>
               {isSubmitting ? "در حال ورود..." : "ورود به حساب"}
             </Button>
           </form>

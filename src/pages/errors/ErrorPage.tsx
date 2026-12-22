@@ -1,6 +1,6 @@
 import Button from "#/components/ui/Button.tsx";
 import type { ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 type ErrorColorVariant = "blue" | "red";
 
@@ -54,9 +54,7 @@ function ErrorPage({
       <p className="mb-8 max-w-md text-gray-500">{message}</p>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button onClick={() => navigate("/")}>
-          بازگشت به صفحه اصلی
-        </Button>
+        <Button onClick={() => navigate("/")}>بازگشت به صفحه اصلی</Button>
         <Button variant="secondary" onClick={handleBack}>
           بازگشت به صفحه قبل
         </Button>

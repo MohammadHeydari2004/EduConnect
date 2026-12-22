@@ -1,12 +1,9 @@
+import AssignmentFilterCard from "#/components/common/AssignmentFilterCard.tsx";
 import Loading from "#/components/common/Loading.tsx";
+import Card from "#/components/ui/Card.tsx";
 import { EmptyListState } from "#/components/ui/EmptyListState.tsx";
 import ErrorAlert from "#/components/ui/ErrorAlert.tsx";
-import Card from "#/components/ui/Card.tsx";
 import { TOAST_MESSAGES } from "#/configs/constants";
-import {
-  assignmentFilterConfigs,
-  initialAssignmentFilters,
-} from "#/pages/assignments/assignmentFilters.ts";
 import { useAuth } from "#/contexts/AuthContext.ts";
 import { useAssignmentLookups } from "#/hooks/useAssignmentLookups.ts";
 import { useAsyncData } from "#/hooks/useAsyncData.ts";
@@ -14,14 +11,28 @@ import { useFilter } from "#/hooks/useFilter.ts";
 import { useMapById } from "#/hooks/useMapById.ts";
 import { useModalState } from "#/hooks/useModalState.ts";
 import { useToast } from "#/hooks/useToast.ts";
-import AssignmentFilterCard from "#/components/common/AssignmentFilterCard.tsx";
+import {
+  assignmentFilterConfigs,
+  initialAssignmentFilters,
+} from "#/pages/assignments/assignmentFilters.ts";
 import StudentAssignmentsTable from "#/pages/assignments/StudentAssignmentsTable.tsx";
 import SubmissionForm from "#/pages/assignments/SubmissionForm";
 import { assignmentService } from "#/services/assignment.ts";
-import type { Assignment, AssignmentFilters, ID, NewSubmissionDraft, Submission } from "#/types";
-import { getClassNameFromMap, getUserNameFromMap, hasActiveFilters, isDeadlineExpired } from "#/utils";
+import type {
+  Assignment,
+  AssignmentFilters,
+  ID,
+  NewSubmissionDraft,
+  Submission,
+} from "#/types";
+import {
+  getClassNameFromMap,
+  getUserNameFromMap,
+  hasActiveFilters,
+  isDeadlineExpired,
+} from "#/utils";
 import { useCallback, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 
 export default function StudentAssignmentsPage() {
   const submissionModal = useModalState<Submission | NewSubmissionDraft>();
@@ -135,7 +146,8 @@ export default function StudentAssignmentsPage() {
     if (!submissionModal.isOpen("form") || !currentUser) return null;
     const target = submissionModal.target;
     const assignmentId = target?.assignmentId ?? "";
-    const existingSubmission = target && "id" in target && target.id ? target : null;
+    const existingSubmission =
+      target && "id" in target && target.id ? target : null;
     const deadline = assignmentMap.get(assignmentId)?.deadline ?? "";
     return {
       key: `submission-form-${assignmentId}`,

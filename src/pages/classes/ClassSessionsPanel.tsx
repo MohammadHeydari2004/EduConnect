@@ -8,7 +8,7 @@ import { sessionService } from "#/services/session.ts";
 import type { ClassItem, Session } from "#/types";
 import { formatDate, showErrorToast } from "#/utils";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 interface ClassSessionsPanelProps {
   sessions: Session[];

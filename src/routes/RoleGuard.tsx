@@ -1,7 +1,7 @@
 import { useAuth } from "#/contexts/AuthContext.ts";
 import type { UserRole } from "#/types";
 import type { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 
 interface RoleGuardProps {
   children: ReactNode;

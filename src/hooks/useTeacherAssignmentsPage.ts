@@ -22,7 +22,7 @@ import {
   isTeacher,
 } from "#/utils";
 import { useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 export function useTeacherAssignmentsPage() {
   const navigate = useNavigate();
@@ -52,7 +52,7 @@ export function useTeacherAssignmentsPage() {
     (userId: ID) => getUserNameFromMap(userMap, userId),
     [userMap],
   );
-  
+
   const getClassName = useCallback(
     (id: ID) => getClassNameFromMap(classMap, id),
     [classMap],

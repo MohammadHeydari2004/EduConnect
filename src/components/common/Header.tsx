@@ -6,7 +6,7 @@ import { DIALOG_STRINGS } from "#/configs/constants";
 import { useAuth } from "#/contexts/AuthContext.ts";
 import { getRoleLabel, getRoleVariant } from "#/utils";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 
 interface HeaderProps {
   isSidebarOpen: boolean;

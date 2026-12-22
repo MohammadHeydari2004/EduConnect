@@ -16,7 +16,7 @@ import type {
 } from "#/types";
 import { isAdmin, isTeacher, showErrorToast } from "#/utils";
 import { useCallback, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 
 interface AttendancePageData {
   classes: ClassItem[];
